@@ -1,10 +1,17 @@
 <template>
   <span>
-    <a v-if="isExternalLink" class="footer-link" target="_blank" rel="noopener noreferrer" :href="props.to as string">
+    <a
+      v-if="isExternalLink"
+      class="footer-link"
+      target="_blank"
+      rel="noopener noreferrer"
+      :href="props.to as string"
+      :title="title"
+    >
       {{ title }}
     </a>
 
-    <router-link v-else class="footer-link" active-class="footer-link--active" :to="props.to || '#'">
+    <router-link v-else class="footer-link" active-class="footer-link--active" :to="props.to || '#'" :title="title">
       <slot>{{ title }}</slot>
     </router-link>
   </span>

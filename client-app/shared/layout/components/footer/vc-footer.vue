@@ -174,11 +174,12 @@ onMounted(() => {
     }
 
     // The design runs five columns on a 1448 content width with a 76px gutter between
-    // them — the last step used to wait for 2xl, which left the widest desktop a column
-    // short of the drawing. It draws exactly five blocks and so never says what the gap
-    // between ROWS should be; a store that serves more wraps, and 76px of it left a hole
-    // under the shortest column, so rows fall back to the page's own step.
-    @media (min-width: theme("screens.lg")) {
+    // them. Below 2xl the same numbers beside the logo leave a column narrower than a
+    // caption or a one-word heading, so the smaller desktops keep the three columns from sm.
+    // The design draws exactly five blocks and so never says what the gap between ROWS
+    // should be; a store that serves more wraps, and 76px of it left a hole under the
+    // shortest column, so rows fall back to the page's own step.
+    @media (min-width: theme("screens.2xl")) {
       @apply grid-cols-5;
 
       gap: var(--page-stack, 1.5rem) 4.75rem;
