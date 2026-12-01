@@ -45,10 +45,6 @@
   // warning tint, so the plate still reads as a surface where the shadow is at its thinnest.
   --plate-bg: color-mix(in srgb, var(--color-additional-50) 75%, var(--color-warning-50));
 
-  // Primary-coloured text on a plate or the canvas. It is the role a palette checks for contrast
-  // in both modes; a raw step is not, as a Site Builder dark palette keeps 500 and 600 dark.
-  --primary-text-color: var(--color-vc-text-outline-primary, theme("colors.primary.600"));
-
   // A plate is separated from the canvas by a soft shadow and nothing else — no outline,
   // which would read as a second contour over the shadow. The sticky header swaps in the
   // deeper "lift" while it hangs over the page, and the glass pair is the header's own

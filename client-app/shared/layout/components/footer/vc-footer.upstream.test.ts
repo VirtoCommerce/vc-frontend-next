@@ -20,7 +20,7 @@ const { chrome, whiteLabelingFooterLinks, storeFooterLinks } = await vi.hoisted(
 
 vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ footerLinks: storeFooterLinks, fetchFooterLinks: vi.fn() }),
-  useWhiteLabeling: () => ({ themeLogoUrl: ref(""), footerLinks: whiteLabelingFooterLinks }),
+  useWhiteLabeling: () => ({ footerLogoUrl: ref(""), footerLinks: whiteLabelingFooterLinks }),
 }));
 
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({ useThemeChrome: () => chrome }));

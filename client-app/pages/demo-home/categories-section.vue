@@ -124,7 +124,7 @@ const tiles = computed(() =>
   }
 
   &__eyebrow {
-    @apply mb-1.5 text-xs font-bold uppercase leading-5 tracking-[0.14em] text-[--primary-text-color];
+    @apply mb-1.5 text-xs font-bold uppercase leading-5 tracking-[0.14em] text-primary-600;
   }
 
   // First four tiles form the bento (two tall + two stacked), the rest fall into rows of three
@@ -223,7 +223,7 @@ const tiles = computed(() =>
   }
 
   &__tile-eyebrow {
-    @apply mb-2 text-[11px] font-bold uppercase leading-[1.4545] tracking-[0.14em] text-[--primary-text-color];
+    @apply mb-2 text-[11px] font-bold uppercase leading-[1.4545] tracking-[0.14em] text-primary-600;
   }
 
   &__name {

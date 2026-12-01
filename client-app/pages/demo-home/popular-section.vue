@@ -53,7 +53,7 @@ onMounted(async () => {
   }
 
   &__eyebrow {
-    @apply mb-1.5 text-xs font-bold uppercase leading-5 tracking-[0.14em] text-[--primary-text-color];
+    @apply mb-1.5 text-xs font-bold uppercase leading-5 tracking-[0.14em] text-primary-600;
   }
 
   &__list {
