@@ -74,6 +74,36 @@ describe("useWhiteLabeling", () => {
     it("keeps the light logo in light mode while the palette is unknown", () => {
       expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo.svg");
     });
+
+    describe("on a footer the palette makes dark in light mode", () => {
+      beforeEach(() => {
+        mocks.preset.value = { color_footer_top_bg: "#202e29", color_secondary_900: "#202e29" };
+      });
+
+      it("takes the store's logo for dark backgrounds with the store's white-labeling logo", () => {
+        setWhiteLabeling({ logoUrl: "store.svg", secondaryLogoUrl: "store-white.svg" });
+
+        expect(useWhiteLabeling().footerLogoUrl.value).toBe("store-white.svg");
+      });
+
+      it("keeps an organization's logo rather than the store's logo for dark backgrounds", () => {
+        setWhiteLabeling({ logoUrl: "org.svg", secondaryLogoUrl: "store-white.svg", isOrganizationLogoUploaded: true });
+
+        expect(useWhiteLabeling().footerLogoUrl.value).toBe("org.svg");
+      });
+
+      it("keeps a theme's logo that has no logo for dark backgrounds rather than the storefront's", () => {
+        useThemeSnapshot().setDraft({ brand: { logoUrl: "acme.svg" } });
+
+        expect(useWhiteLabeling().footerLogoUrl.value).toBe("acme.svg");
+      });
+
+      it("takes the light logo when white-labeling's logo for dark backgrounds is empty", () => {
+        setWhiteLabeling({ logoUrl: "store.svg", secondaryLogoUrl: "" });
+
+        expect(useWhiteLabeling().footerLogoUrl.value).toBe("store.svg");
+      });
+    });
   });
 
   describe("darkLogoUrl", () => {

@@ -96,10 +96,10 @@ function _useWhiteLabeling() {
   const invertedLogoUrl = computed(() => darkLogoUrl.value ?? secondaryLogoUrl.value ?? logoUrl.value);
 
   // In light mode the footer takes the palette's footer colour, which `_colors.scss` falls back to secondary-900 for.
-  const isFooterDark = computed(() => {
+  const isLightFooterDark = computed(() => {
     const preset = themeContext.value?.preset;
 
-    return isDark.value || !!isDarkColor(preset?.color_footer_top_bg ?? preset?.color_secondary_900);
+    return !!isDarkColor(preset?.color_footer_top_bg ?? preset?.color_secondary_900);
   });
 
   return {
@@ -112,8 +112,18 @@ function _useWhiteLabeling() {
      * else the store's inverted logo.
      */
     themeLogoUrl: computed(() => (isDark.value ? invertedLogoUrl.value : logoUrl.value)),
-    /** The footer's logo: the inverted one on a dark footer, which a palette may give it in light mode too. */
-    footerLogoUrl: computed(() => (isFooterDark.value ? invertedLogoUrl.value : logoUrl.value)),
+    /**
+     * The footer's logo: in dark mode the header's; on a footer a palette makes dark in light mode, the dark logo of
+     * the light logo's source, else the light logo itself, so an organization's or a theme's logo is never swapped
+     * for the store's.
+     */
+    footerLogoUrl: computed(() => {
+      if (isDark.value) {
+        return invertedLogoUrl.value;
+      }
+
+      return isLightFooterDark.value ? darkLogoUrl.value || logoUrl.value : logoUrl.value;
+    }),
     footerLinks: computed(() =>
       whiteLabelingSettings.value?.footerLinks?.map((item) => convertToExtendedMenuLink(item)),
     ),
