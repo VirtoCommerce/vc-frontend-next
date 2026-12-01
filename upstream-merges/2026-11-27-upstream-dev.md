@@ -1,7 +1,7 @@
 # Release 63 (upstream/dev) into dev — 2026-11-27
 
 - Base: `dev`; range: `a6ee5ce36`..`c6bf9afe1` (33 upstream commits: release 63 = tag `2.63.0` = `f3eb587df`, upstream's version bump to 2.64.0 `f3974b7f4`, and VirtoCommerce/vc-frontend#2674 from the 64 cycle)
-- Merge commit: `19ae48697`; map: `4eda2f4e8`; ports: `8d8ddd987`; tests: `688ca6d77`; visual fixes: `e17beb3d2` (dark logo), `7c8d0af9a` (widget chevron), `b13ac9632` (Storybook theme)
+- Merge commit: `19ae48697`; map: `4eda2f4e8`; ports: `8d8ddd987`; tests: `688ca6d77`; visual fixes: `e17beb3d2` (dark logo), `7c8d0af9a`, `9519255f2` (widget chevron), `b13ac9632` (Storybook theme)
 - Branch: `chore/merge-upstream-upstream-dev` — its PR lands as a merge commit, never squash or rebase
 - Jira: VCST-7055
 - Clone config: `merge.conflictStyle zdiff3`, `rerere.enabled true`, `rerere.autoUpdate false`, `gc.rerereResolved 365` were already set; `remote.upstream.tagOpt --no-tags` set in this session (undo: `git config --unset remote.upstream.tagOpt`)
@@ -132,7 +132,7 @@ Engine: `vc-frontend` plugin `visual/` (snap + diff), base `ec10679c4` against h
   - Upstream-owned, intended: VcLineItems selected edge and cart badge, VcShape / VcCompositeShape / VcVariantPickerGroup sample images (upstream deleted the assets), VcShape white glyph in dark.
 - Pages (HAR replay, 11 targets × 1512/375 × light/dark = 44 rows):
   - Regression, every dark page: header logo width and footer column shift — the light logo shown in dark mode. Fixed in `e17beb3d2`; re-shot, header and footer match base.
-  - Regression, product page: widget collapse chevron orange instead of the text ink (load order after VirtoCommerce/vc-frontend#2674). Fixed in `7c8d0af9a`.
+  - Regression, product page: widget collapse chevron orange instead of the text ink (load order after VirtoCommerce/vc-frontend#2674). Fixed in `7c8d0af9a`; the catalog facet rail kept it orange through `category.vue`'s own `text-primary-500` (found in QA) → fixed in `9519255f2`.
   - Intended: catalog/category/search sort rail at 375 (tab switch group), `/compare` drawn by the product-comparison plugin, sign-in by email code (VirtoCommerce/vc-frontend#2683).
 - Not measured: signed-in pages (checked by hand in the smoke), the cart with items, static pages other than home, Storybook's other presets and the soft design.
 - Evidence: `scratchpad/visual/` of the session (diff images, both `visual-diff.json`, confirmation sets); not committed.
