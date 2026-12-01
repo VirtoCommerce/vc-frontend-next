@@ -4,6 +4,7 @@ import { getGetWhiteLabelingSettings } from "@/core/api/graphql/whiteLabeling/qu
 import { WHITE_LABELING_FETCHED_SETTINGS_EVENT } from "@/core/constants/modules-events";
 import { useThemeSnapshot } from "@/core/theme-snapshot/useThemeSnapshot";
 import { Logger, convertToExtendedMenuLink } from "@/core/utilities";
+import { isDarkColor } from "@/core/utilities/color";
 import { useDarkMode } from "./useDarkMode";
 import { useThemeContext } from "./useThemeContext";
 import type { WhiteLabelingSettingsType } from "@/core/api/graphql/types";
@@ -92,18 +93,27 @@ function _useWhiteLabeling() {
     () => whiteLabelingSettings.value?.secondaryLogoUrl ?? themeContext.value?.settings?.logo_inverted_image,
   );
 
+  const invertedLogoUrl = computed(() => darkLogoUrl.value ?? secondaryLogoUrl.value ?? logoUrl.value);
+
+  // In light mode the footer takes the palette's footer colour, which `_colors.scss` falls back to secondary-900 for.
+  const isFooterDark = computed(() => {
+    const preset = themeContext.value?.preset;
+
+    return isDark.value || !!isDarkColor(preset?.color_footer_top_bg ?? preset?.color_secondary_900);
+  });
+
   return {
     logoUrl,
     secondaryLogoUrl,
     darkLogoUrl,
     /**
-     * The one logo for the current colour mode, for the header and the footer alike (both take the page's colour):
-     * the light logo, or in dark mode an inverted one — the dark logo of the light logo's source, else
-     * white-labeling's secondary logo, else the store's inverted logo.
+     * The one logo for the current colour mode, for the header, which takes the page's colour: the light logo, or in
+     * dark mode an inverted one — the dark logo of the light logo's source, else white-labeling's secondary logo,
+     * else the store's inverted logo.
      */
-    themeLogoUrl: computed(() =>
-      isDark.value ? (darkLogoUrl.value ?? secondaryLogoUrl.value ?? logoUrl.value) : logoUrl.value,
-    ),
+    themeLogoUrl: computed(() => (isDark.value ? invertedLogoUrl.value : logoUrl.value)),
+    /** The footer's logo: the inverted one on a dark footer, which a palette may give it in light mode too. */
+    footerLogoUrl: computed(() => (isFooterDark.value ? invertedLogoUrl.value : logoUrl.value)),
     footerLinks: computed(() =>
       whiteLabelingSettings.value?.footerLinks?.map((item) => convertToExtendedMenuLink(item)),
     ),

@@ -1032,9 +1032,8 @@ onMounted(() => {
   --category-plate-gap: var(--page-stack, 1.625rem);
   --category-plate-shadow: var(--plate-shadow, theme("boxShadow.md"));
 
-  // The plate is the design's warm off-white (#fffdf9), the step the footer's top plate paints
-  // with, so every plate on the page is one colour and they turn dark together.
-  --category-plate-bg: var(--footer-top-bg-color, #fffdf9);
+  // The page's plate, so every plate on the page is one colour and they turn dark together.
+  --category-plate-bg: var(--plate-bg, theme("colors.additional.50"));
 
   // The step inside a plate between its toolbar and the grid under it.
   --category-inner: 1.5rem;

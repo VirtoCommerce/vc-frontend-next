@@ -3,6 +3,13 @@ import { useThemeSnapshot } from "@/core/theme-snapshot/useThemeSnapshot";
 import { useWhiteLabeling } from "./useWhiteLabeling";
 import type { WhiteLabelingSettingsType } from "@/core/api/graphql/types";
 
+const mocks = await vi.hoisted(async () => {
+  const { ref } = await import("vue");
+
+  return { isDark: ref(false), preset: ref<Record<string, string>>() };
+});
+
+vi.mock("./useDarkMode", () => ({ useDarkMode: () => ({ isDark: mocks.isDark }) }));
 vi.mock("@/core/api/graphql/whiteLabeling/queries", () => ({ getGetWhiteLabelingSettings: vi.fn() }));
 
 vi.mock("./useThemeContext", async () => {
@@ -16,7 +23,10 @@ vi.mock("./useThemeContext", async () => {
           settings: [{ name: "WhiteLabeling.WhiteLabelingEnabled", value: true }],
         },
       ]),
-      themeContext: computed(() => ({ settings: { logo_image: "logo.svg", logo_inverted_image: "logo-white.svg" } })),
+      themeContext: computed(() => ({
+        settings: { logo_image: "logo.svg", logo_inverted_image: "logo-white.svg" },
+        preset: mocks.preset.value,
+      })),
     }),
   };
 });
@@ -27,8 +37,43 @@ function setWhiteLabeling(settings?: WhiteLabelingSettingsType): void {
 
 describe("useWhiteLabeling", () => {
   beforeEach(() => {
+    mocks.isDark.value = false;
+    mocks.preset.value = undefined;
     setWhiteLabeling();
     useThemeSnapshot().setDraft(undefined);
+  });
+
+  describe("footerLogoUrl", () => {
+    it("takes the light logo on a light footer in light mode", () => {
+      mocks.preset.value = { color_footer_top_bg: "#fffdf9", color_secondary_900: "#291c11" };
+
+      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo.svg");
+    });
+
+    it("takes the inverted logo on a dark footer in light mode, as a palette may paint it", () => {
+      mocks.preset.value = { color_footer_top_bg: "#202e29", color_secondary_900: "#202e29" };
+      const { footerLogoUrl, themeLogoUrl } = useWhiteLabeling();
+
+      expect(footerLogoUrl.value).toBe("logo-white.svg");
+      expect(themeLogoUrl.value).toBe("logo.svg");
+    });
+
+    it("judges by secondary-900 when the palette has no footer colour, as the footer does", () => {
+      mocks.preset.value = { color_secondary_900: "#291c11" };
+
+      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo-white.svg");
+    });
+
+    it("takes the inverted logo in dark mode", () => {
+      mocks.isDark.value = true;
+      mocks.preset.value = { color_footer_top_bg: "#fffdf9" };
+
+      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo-white.svg");
+    });
+
+    it("keeps the light logo in light mode while the palette is unknown", () => {
+      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo.svg");
+    });
   });
 
   describe("darkLogoUrl", () => {

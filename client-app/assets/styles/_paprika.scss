@@ -45,14 +45,6 @@
   // warning tint, so the plate still reads as a surface where the shadow is at its thinnest.
   --plate-bg: color-mix(in srgb, var(--color-additional-50) 75%, var(--color-warning-50));
 
-  // The canvas is the neutral-50 step under the plates, not the palette's body colour: a Site
-  // Builder palette means by body the surface content sits on, and here that is the plate.
-  --body-bg-color: theme("colors.neutral.50");
-
-  // The footer's top plate is a page plate in both colour modes; the catalog's facet cards and
-  // the account navigation borrow it.
-  --footer-top-bg-color: var(--plate-bg);
-
   // Primary-coloured text on a plate or the canvas. It is the role a palette checks for contrast
   // in both modes; a raw step is not, as a Site Builder dark palette keeps 500 and 600 dark.
   --primary-text-color: var(--color-vc-text-outline-primary, theme("colors.primary.600"));
@@ -194,8 +186,9 @@ html.dark {
   // warning-50, which in dark is mustard.
   --plate-bg: rgb(from theme("colors.additional.50") r g b / 0.72);
 
-  // The preset's bottom footer band is near-black (#0a0705): a hole beside every other plate.
-  // It takes the page plate too, as the top one does in both modes.
+  // The preset's footer bands are near-black (#150f0c / #0a0705): holes beside every other plate.
+  // Both footer plates, and the catalog's facet cards that borrow the top one, take the page plate.
+  --footer-top-bg-color: var(--plate-bg);
   --footer-bottom-bg-color: var(--plate-bg);
 
   // A card on a plate has no blur of its own, only a warm tint: the design's
@@ -207,15 +200,6 @@ html.dark {
   --glass-row: rgb(from theme("colors.neutral.950") r g b / 0.06);
   --glass-under: rgb(0 0 0 / 0.35);
   --glass-shadow: var(--plate-shadow);
-}
-
-// A light footer plate takes the text of a plate. A palette's own footer text is drawn for the
-// dark band a Site Builder palette makes of the footer; in dark the plate is dark too.
-:root:not(.dark) {
-  --footer-top-text-color: var(--body-text-color);
-  --footer-top-link-color: theme("colors.neutral.700");
-  --footer-top-link-hover-color: var(--primary-text-color);
-  --footer-top-link-active-color: var(--primary-text-color);
 }
 
 // The design steps the plate down a rung below its 900px breakpoint — radius 28 -> 22 and
