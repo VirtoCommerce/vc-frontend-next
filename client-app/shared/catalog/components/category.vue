@@ -970,8 +970,6 @@ onMounted(() => {
 
   .vc-widget__append-icon {
     --vc-icon-size: 1.5rem;
-
-    @apply text-primary-500;
   }
 
   // The field stands on the column's edges like the rows under it, and the heading's hairline is
