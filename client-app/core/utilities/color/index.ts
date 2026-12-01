@@ -4,7 +4,7 @@ const HEX_COLOR_REGEX = /^#(?:([\da-f])([\da-f])([\da-f])|([\da-f]{2})([\da-f]{2
 const EQUAL_CONTRAST_LUMINANCE = Math.sqrt(1.05 * 0.05) - 0.05;
 
 function toLinear(channel: string): number {
-  const value = parseInt(channel, 16) / 255;
+  const value = Number.parseInt(channel, 16) / 255;
 
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
