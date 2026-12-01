@@ -124,7 +124,6 @@ const sections = computed<RenderSectionType[]>(() => {
   // that inset themselves, so the current item's plate reaches within 10 of the card's edge instead
   // of stopping 20 short.
   --vc-widget-radius: 1rem;
-  --vc-widget-bg-color: var(--footer-top-bg-color, #fffdf9);
   --vc-widget-shadow: var(--plate-shadow, theme("boxShadow.md"));
   --vc-widget-header-padding-x: 1.25rem;
   --vc-widget-header-padding-y: 1.25rem 0.375rem;

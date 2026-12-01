@@ -9,7 +9,7 @@
       <!-- Top plate -->
       <div v-if="!compact" class="app-footer__top">
         <div class="app-footer__brand">
-          <VcImage :src="themeLogoUrl" :alt="$context.storeName" class="app-footer__logo" lazy />
+          <VcImage :src="footerLogoUrl" :alt="$context.storeName" class="app-footer__logo" lazy />
         </div>
 
         <nav class="app-footer__links">
@@ -75,7 +75,7 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { themeLogoUrl, footerLinks: whiteLabelingFooterLinks } = useWhiteLabeling();
+const { footerLogoUrl, footerLinks: whiteLabelingFooterLinks } = useWhiteLabeling();
 const { footerLinks, fetchFooterLinks } = useNavigations();
 const { footerColumns: themeFooterColumns, copyright, isCreditShown, siteFooter } = useThemeChrome();
 

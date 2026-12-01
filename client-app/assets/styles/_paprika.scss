@@ -183,7 +183,7 @@ html.dark {
   --plate-bg: rgb(from theme("colors.additional.50") r g b / 0.72);
 
   // The preset's footer bands are near-black (#150f0c / #0a0705): holes beside every other plate.
-  // Both footer plates, and the catalog's facet cards that borrow the top one, take the page plate.
+  // Both footer plates take the page plate.
   --footer-top-bg-color: var(--plate-bg);
   --footer-bottom-bg-color: var(--plate-bg);
 
