@@ -111,7 +111,7 @@
     "@graphql-codegen/named-operations-object": "3.1.1",
     "@graphql-codegen/typed-document-node": "5.1.2",
     "@graphql-codegen/typescript": "4.1.6",
-    "@graphql-codegen/typescript-operations": "4.6.1",
+    "@graphql-codegen/typescript-operations": "7.0.2",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@module-federation/vite": "1.23.6",
     "@rollup/plugin-graphql": "^3.0.0",
