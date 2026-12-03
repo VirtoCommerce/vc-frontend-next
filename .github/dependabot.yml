@@ -1,28 +1,34 @@
 version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      actions:
-        patterns:
-          - "*"
 
-  # Keep npm dependencies current — closes the dependency-currency gap behind
-  # findings like grpc-js DoS, ts-utils prototype pollution and dompurify (VCST-5292).
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
-    cooldown:
-      default-days: 7
-    groups:
-      # Batch routine, low-risk version bumps into a single PR to reduce noise.
-      dependencies:
-        update-types:
-          - minor
-          - patch
+# Version updates are off in vc-frontend-next: GitHub Actions and npm dependencies are
+# updated in upstream vc-frontend and arrive here with the upstream merge, so updates
+# here would only duplicate those pull requests. Keep this file as it is when merging
+# upstream. If next adds a dependency or an action that upstream does not have,
+# re-enable the matching block with an "allow:" list for just those.
+updates: []
+#  - package-ecosystem: github-actions
+#    directory: /
+#    schedule:
+#      interval: weekly
+#    cooldown:
+#      default-days: 7
+#    groups:
+#      actions:
+#        patterns:
+#          - "*"
+#
+#  # Keep npm dependencies current — closes the dependency-currency gap behind
+#  # findings like grpc-js DoS, ts-utils prototype pollution and dompurify (VCST-5292).
+#  - package-ecosystem: npm
+#    directory: /
+#    schedule:
+#      interval: weekly
+#    open-pull-requests-limit: 10
+#    cooldown:
+#      default-days: 7
+#    groups:
+#      # Batch routine, low-risk version bumps into a single PR to reduce noise.
+#      dependencies:
+#        update-types:
+#          - minor
+#          - patch
