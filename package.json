@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@apollo/client": "^3.14.1",
-    "@builder.io/sdk-vue": "^4.2.4",
+    "@builder.io/sdk-vue": "^5.4.9",
     "@floating-ui/vue": "^2.0.1",
     "@googlemaps/js-api-loader": "^1.16.10",
     "@googlemaps/markerclusterer": "^2.6.2",
