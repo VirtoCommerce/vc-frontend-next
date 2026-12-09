@@ -4537,6 +4537,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@typescript-eslint/types@npm:^8.60.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/types@npm:8.74.0"
+  checksum: 10c0/211e96af23e34e61a2d545e9438366ed6c63663fea52d1d6150f293668924df7b76d362e8dcadf47d706fbb4b16159d7f752d1220c8a4ae93706c59f3bc7a123
+  languageName: node
+  linkType: hard
+
 "@typescript-eslint/typescript-estree@npm:8.62.1":
   version: 8.62.1
   resolution: "@typescript-eslint/typescript-estree@npm:8.62.1"
@@ -4575,7 +4582,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:8.62.1, @typescript-eslint/utils@npm:^8.60.0, @typescript-eslint/utils@npm:^8.8.1":
+"@typescript-eslint/utils@npm:8.62.1, @typescript-eslint/utils@npm:^8.60.0":
   version: 8.62.1
   resolution: "@typescript-eslint/utils@npm:8.62.1"
   dependencies:
@@ -7940,15 +7947,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-storybook@npm:9.1.21":
-  version: 9.1.21
-  resolution: "eslint-plugin-storybook@npm:9.1.21"
+"eslint-plugin-storybook@npm:11.0.1":
+  version: 11.0.1
+  resolution: "eslint-plugin-storybook@npm:11.0.1"
   dependencies:
-    "@typescript-eslint/utils": "npm:^8.8.1"
+    "@typescript-eslint/types": "npm:^8.60.0"
+    "@typescript-eslint/utils": "npm:^8.60.0"
   peerDependencies:
     eslint: ">=8"
-    storybook: ^9.1.21
-  checksum: 10c0/8afce62540a18238c201d4abe43549a40a47d6766d96075aead20da373e5d364b85dec44463c45638efb74f801c7e2e14236526867459748bf0e609930042e44
+  checksum: 10c0/a31764f96a4dcca47c50f14de4b3971f376e83bad2b01cf759ef56fb2eae7afd0533c5ae1b98cd66df7d3efbe5329107bf3fe0cbe00790cd09cb4097bb90a229
   languageName: node
   linkType: hard
 
@@ -14375,7 +14382,7 @@ __metadata:
     eslint-plugin-sonarjs: "npm:^4.2.2"
     eslint-plugin-sort-export-all: "npm:^2.1.0"
     eslint-plugin-sort-exports: "npm:^0.9.1"
-    eslint-plugin-storybook: "npm:9.1.21"
+    eslint-plugin-storybook: "npm:11.0.1"
     eslint-plugin-tailwindcss: "npm:^3.18.3"
     eslint-plugin-vue: "npm:^10.12.0"
     eslint-plugin-vuejs-accessibility: "npm:^2.6.3"
