@@ -5,6 +5,7 @@
       `vc-input--size--${size}`,
       {
         'vc-input--readonly': readonly,
+        'vc-input--pointer-modality': readonly && isPointerFocus,
         'vc-input--disabled': disabled,
         'vc-input--error': error,
         'vc-input--no-border': noBorder,
@@ -109,8 +110,9 @@
 <script setup lang="ts" generic="T extends string | number | null">
 import { vMaska } from "maska/vue";
 import { provide, computed, ref, useTemplateRef } from "vue";
-import { useAttrsOnly, useComponentId, useListeners } from "@/ui-kit/composables";
-import { getInputClearIconSize } from "@/ui-kit/utilities";
+import { useAttrsOnly, useComponentId, useFocusModality, useListeners } from "@/ui-kit/composables";
+import { getInputButtonSize, getInputClearIconSize } from "@/ui-kit/utilities";
+import { provideButtonContext } from "../button/vc-button-context";
 import type { MaskOptions } from "maska";
 import type { AriaAttributes } from "vue";
 
@@ -157,6 +159,7 @@ export interface IProps {
   browserTooltip?: "enabled" | "disabled";
   selectOnClick?: boolean;
   testIdInput?: string;
+  /** Attributes for the native input. A focused input with `aria-expanded: "true"` (a popup the field controls is open) draws the focus ring, even after a mouse click; never when `seamless`. */
   aria?: Record<string, string | number | null>;
   disableAutocomplete?: boolean;
   tabindex?: string | number;
@@ -191,6 +194,7 @@ const LIMITED_TYPES: IProps["type"][] = ["number", "date"];
 
 const componentId = useComponentId("input");
 const detailsId = componentId + "-details";
+const { isPointerFocus } = useFocusModality();
 const listeners = useListeners();
 const attrs = useAttrsOnly();
 
@@ -302,9 +306,12 @@ function inputClick() {
 provide<VcInputContextType>("inputContext", {
   size: _size,
 });
+
+provideButtonContext(() => ({ size: getInputButtonSize(props.size) }));
 </script>
 
 <style lang="scss">
+@use "@/ui-kit/styles/field-size" as *;
 @use "@/ui-kit/styles/focus-ring" as *;
 
 .vc-input {
@@ -313,6 +320,7 @@ provide<VcInputContextType>("inputContext", {
   $sizeMd: "";
 
   $readonly: "";
+  $pointerModality: "";
   $disabled: "";
   $error: "";
   $noBorder: "";
@@ -333,6 +341,8 @@ provide<VcInputContextType>("inputContext", {
   @apply flex flex-col;
 
   &--size {
+    @include field-size-properties;
+
     &--xs {
       $sizeXs: &;
     }
@@ -348,6 +358,10 @@ provide<VcInputContextType>("inputContext", {
 
   &--readonly {
     $readonly: &;
+  }
+
+  &--pointer-modality {
+    $pointerModality: &;
   }
 
   &--disabled {
@@ -384,34 +398,25 @@ provide<VcInputContextType>("inputContext", {
 
     @apply flex items-stretch p-0.5 border border-[--container-border-color] rounded-[--radius] bg-[--container-bg-color] select-none;
 
-    // Height and type are per size, and so are their overrides: a theme that wants one size
-    // taller or quieter must not silently resize the other three. Each default is that size's
-    // own long-standing value. The type is a knob because a field set into a busy row is not
-    // always the size its height says — the header's search stands 40 and reads at 14.
-    // The size classes stay: they carry the line-height as well, and only the size is overridable.
-    #{$sizeXs} & {
-      @apply text-sm;
+    // Unset without the knob, so the container keeps inheriting its cursor.
+    cursor: var(--vc-input-cursor);
 
-      font-size: var(--vc-input-font-size, theme("fontSize.sm"));
-      height: var(--vc-input-height, theme("height.8"));
-    }
+    // Height and type come from the size scale, each overridable: the type is a knob because a field
+    // set into a busy row is not always the size its height says — the header's search stands 40 and
+    // reads at 14.
+    height: var(--vc-input-height, var(--height));
+    font-size: var(--vc-input-font-size, var(--text-size));
+    line-height: var(--line-height);
 
-    #{$sizeSm} & {
-      @apply text-base;
-
-      font-size: var(--vc-input-font-size, theme("fontSize.base"));
-      height: var(--vc-input-height, 2.375rem);
-    }
-
-    #{$sizeMd} & {
-      @apply text-base;
-
-      font-size: var(--vc-input-font-size, theme("fontSize.base"));
-      height: var(--vc-input-height, theme("height.11"));
-    }
-
-    &:has(input:focus-visible) {
+    // Expanded rings only with focus, so an always-open inline list does not; `:where` keeps the focus-visible weight.
+    &:has(input:focus-visible),
+    &:has(input:where([aria-expanded="true"]):focus) {
       @include focus-ring;
+    }
+
+    // A read-only field takes no typing, so a mouse click on it is not a reason to ring; an open popup still is.
+    #{$pointerModality} &:not(:has(input[aria-expanded="true"])) {
+      @apply outline-none;
     }
 
     #{$error} & {
@@ -431,7 +436,8 @@ provide<VcInputContextType>("inputContext", {
       @apply border-0 bg-transparent p-0;
 
       // Mirrors the container's own focus rule: #2468 made it an outline, and ring-0 cancels box-shadow.
-      &:has(input:focus-visible) {
+      &:has(input:focus-visible),
+      &:has(input[aria-expanded="true"]) {
         @apply outline-none;
       }
 
@@ -461,6 +467,7 @@ provide<VcInputContextType>("inputContext", {
     @apply relative m-px bg-transparent rounded-[3px] leading-none w-full min-w-0 appearance-none font-normal;
 
     padding-inline: var(--vc-input-padding-x, theme("padding.2"));
+    cursor: var(--vc-input-cursor, auto);
 
     &::-webkit-search-cancel-button {
       @apply appearance-none;

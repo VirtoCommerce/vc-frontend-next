@@ -1,32 +1,13 @@
 {
   "replacements": [
     {
-      "fork": [
-        "client-app/shared/layout/components/header/_internal/header-plate.vue",
-        "client-app/shared/layout/components/header/_internal/header-account-menu.vue",
-        "client-app/shared/layout/components/header/_internal/header-account-menu-panel.vue",
-        "client-app/shared/layout/components/header/_internal/header-organizations-menu.vue",
-        "client-app/shared/layout/components/header/_internal/header-pod.vue"
-      ],
+      "fork": ["client-app/shared/layout/components/header/_internal/header-plate.vue"],
       "upstream": [
         "client-app/shared/layout/components/header/_internal/top-header.vue",
         "client-app/shared/layout/components/header/_internal/bottom-header.vue",
-        "client-app/shared/layout/components/header/_internal/top-header-link.vue",
-        "client-app/shared/layout/components/header/_internal/organization-switcher.vue",
-        "client-app/shared/layout/components/header/_internal/organization-list.vue"
+        "client-app/shared/layout/components/header/_internal/top-header-link.vue"
       ],
-      "note": "desktop header: one plate with the logo, catalog menu, search, links, an organizations menu (upstream's organization list inside the theme's pod) and an initials-only account button. Upstream's top-bar ship-to selector has no place in it yet"
-    },
-    {
-      "fork": [
-        "client-app/shared/layout/components/header/_internal/header-preferences-menu.vue",
-        "client-app/shared/layout/composables/useLocaleSwitch.ts"
-      ],
-      "upstream": [
-        "client-app/shared/layout/components/language-selector/language-selector.vue",
-        "client-app/shared/layout/components/currency-selector/currency-selector.vue"
-      ],
-      "note": "desktop language, currency and color-mode switching; language-selector.vue itself still renders in the mobile menu"
+      "note": "desktop header: one plate with the logo, catalog menu, search and the header menu's items, which bring upstream's preferences, account and organizations menus through the headerMenu extension point; no top strip, so upstream's ship-to selector, Call us and Contacts have no place in it. Temporary: when upstream's own header is one plate like this one, the plate goes and app-header.vue renders upstream's"
     },
     {
       "fork": [
@@ -52,7 +33,7 @@
         "client-app/shared/catalog/composables/useCatalogGridMotion.ts",
         "client-app/shared/layout/composables/useStuckPlate.ts",
         "client-app/core/utilities/color-mode-switch/index.ts",
-        "client-app/shared/account/composables/useAccountMenuSections.ts"
+        "client-app/core/utilities/color/index.ts"
       ],
       "upstream": [],
       "note": "fork-only additions that replace no upstream file"
@@ -63,7 +44,7 @@
         "client-app/shared/layout/composables/useHeaderLogo.ts",
         "client-app/shared/layout/composables/useFooterLogo.ts"
       ],
-      "note": "one logo per colour mode: useWhiteLabeling().themeLogoUrl (the inverted logo in dark mode, always) serves the theme's header, mobile header, light footer, minimal and secure headers; upstream switches to the dark logo only when a Site Builder theme is applied and gives its dark footer the inverted logo"
+      "note": "one logo per colour mode: useWhiteLabeling().themeLogoUrl (the inverted logo in dark mode, always) serves the theme's header, mobile header, minimal and secure headers, and footerLogoUrl (the same in dark mode; on a light footer the light logo) serves app-footer.vue; upstream switches to the dark logo only when a Site Builder theme is applied and gives its dark footer the inverted logo"
     }
   ]
 }

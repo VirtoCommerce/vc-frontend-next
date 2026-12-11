@@ -41,7 +41,7 @@
         <VcImage :src="getFlagIconUrl(getCountryCode(item))" alt="" class="language-selector__item-img" lazy />
 
         <span class="language-selector__item-text">
-          {{ item.nativeName.replace(/ *\([^)]*\) */g, "") }}
+          {{ getLanguageName(item) }}
         </span>
       </VcMenuItem>
     </template>
@@ -49,10 +49,16 @@
 </template>
 
 <script setup lang="ts">
-import { useLocaleSwitch } from "@/shared/layout/composables/useLocaleSwitch";
+import { useLanguageSwitch } from "@/shared/layout/composables/useLanguageSwitch";
 import { getFlagIconUrl } from "@/ui-kit/utilities";
 
-const { supportedLanguages, currentLanguage, selectLanguage: select, getCountryCode } = useLocaleSwitch();
+const {
+  supportedLanguages,
+  currentLanguage,
+  selectLanguage: select,
+  getCountryCode,
+  getLanguageName,
+} = useLanguageSwitch();
 </script>
 
 <style lang="scss">

@@ -1,8 +1,8 @@
 {
   "push_messages": {
     "title": "Уведомления",
-    "header_title": "Оповещения",
     "menu_item_name": "Уведомления",
+    "alerts": "Оповещения",
     "empty_list": "У вас нет новых уведомлений в данный момент",
     "options": {
       "make_all_as_read": "Отметить все как прочитанные",

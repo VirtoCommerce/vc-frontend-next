@@ -11,7 +11,7 @@
 
     "module_federation_enabled": true,
 
-    "site_builder_enabled": false,
+    "site_builder_enabled": true,
 
     "product_filters_sorting": false,
     "product_filters_sorting_direction": "asc",
@@ -47,7 +47,7 @@
     "catalog_pagination_mode": "infinite_scroll",
     "desktop_menu_mode": "horizontal",
     "icon_variant": "outline",
-    "design": "classic",
+    "design": "soft",
 
     "image_thumbnails_enabled": true,
     "image_thumbnails_original_fallback_enabled": true,

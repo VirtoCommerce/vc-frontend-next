@@ -268,60 +268,6 @@ html.dark {
   }
 }
 
-// The organizations pod's list (header-organizations-menu.vue): one column under an uppercase title, the search a
-// plain field, and the rows in one outlined tile that alone scrolls. Upstream's own rules draw the classic strip.
-.header-organizations-menu__panel .organization-list {
-  @apply flex flex-col;
-
-  &__error {
-    @apply m-0 mb-2.5;
-  }
-
-  &__search {
-    @apply border-b-0 bg-transparent p-0 pb-2.5;
-
-    // A field, not a pill; the in-field button follows (VcInput takes the field radius less 2px).
-    --vc-input-radius: var(--control-radius, 0.5rem);
-  }
-
-  &__label {
-    @apply pb-1.5 font-bold uppercase tracking-wider;
-
-    &--static {
-      @apply px-0 pt-0;
-    }
-  }
-
-  // The list is one outlined tile, like the groups of the account and preferences menus.
-  &__items {
-    @apply my-0 flex min-h-0 flex-1 flex-col rounded-[--vc-radius] border border-neutral-200 p-1 pb-1.5;
-  }
-
-  &__scroll {
-    @apply max-h-none min-h-0 flex-1;
-  }
-
-  // Rows draw on the header's shared menu plates (header-plate.vue); bold marks the current one.
-  &__item {
-    --vc-menu-item-radius: var(--control-radius, 0.5rem);
-    --vc-menu-item-padding-x: theme("spacing[2.5]");
-    --vc-menu-item-hover-bg-color: var(--header-menu-hover-bg);
-    --vc-menu-item-active-bg-color: var(--header-menu-active-bg);
-
-    & + .organization-list__item {
-      @apply mt-0.5;
-    }
-  }
-
-  &__lock {
-    --vc-icon-color: theme("colors.neutral.600");
-  }
-
-  &__empty {
-    @apply px-2.5 text-sm;
-  }
-}
-
 // A widget's collapse chevron takes the header's ink, not the accent: VcIcon's own colour, which the kit's
 // `text-primary` on the chevron used to lose to by load order.
 :where(.vc-widget__append-icon) {
