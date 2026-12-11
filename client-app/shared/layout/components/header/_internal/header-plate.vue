@@ -31,7 +31,7 @@
         <SearchBar class="header-plate__search" />
 
         <ul class="header-plate__links">
-          <li v-for="item in iconsMenuItems" :key="item.id" :data-test-id="item.dataTestId">
+          <li v-for="item in mainMenuItems" :key="item.id" :data-test-id="item.dataTestId">
             <ExtensionPoint category="headerMenu" :name="item.id" :item="item">
               <template #default="{ extensionProps }">
                 <LinkDefault :item="item" :count="toValue(extensionProps?.count)" />
@@ -72,6 +72,8 @@ import { onClickOutside, syncRefs, useElementBounding, useScrollLock } from "@vu
 import { computed, nextTick, onDeactivated, ref, shallowRef, toValue, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useNavigations, useWhiteLabeling } from "@/core/composables";
+import { useUser } from "@/shared/account/composables/useUser";
+import { usePreferencesMenu } from "@/shared/layout/composables/usePreferencesMenu";
 import { useStuckPlate } from "@/shared/layout/composables/useStuckPlate";
 import { useThemeChrome } from "@/shared/layout/composables/useThemeChrome";
 import { getPreviewSectionAttrs } from "@/shared/static-content/sections";
@@ -94,6 +96,8 @@ const route = useRoute();
 const { themeLogoUrl } = useWhiteLabeling();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
 const { catalogMenuItems, desktopMainMenuItems } = useNavigations();
+const { isMultiOrganization } = useUser();
+const { hasPreferences } = usePreferencesMenu();
 
 const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() => {
   if (!iconsMenuLinks.value) {
@@ -117,6 +121,14 @@ const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() => {
 
   return [...controls.slice(0, themeItemsIndex), ...themeItems, ...controls.slice(themeItemsIndex)];
 });
+
+// A control with nothing to offer draws nothing, so it gets no place in the row either.
+const mainMenuItems = computed(() =>
+  iconsMenuItems.value.filter(
+    (item) =>
+      (item.id !== "organizations" || isMultiOrganization.value) && (item.id !== "preferences" || hasPreferences.value),
+  ),
+);
 
 const plate = ref<HTMLElement | null>(null);
 const catalogMenuElement = shallowRef<HTMLElement | null>(null);

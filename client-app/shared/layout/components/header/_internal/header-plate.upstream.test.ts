@@ -11,6 +11,8 @@ import LinkDefault from "@/shared/layout/components/header/_internal/link-compon
 type EntryType = { component?: object; use?: () => Record<string, unknown> };
 
 type HoistedType = {
+  isMultiOrganization: boolean;
+  hasPreferences: boolean;
   entries: Record<string, Record<string, EntryType>>;
   menuItems: { value: ExtendedMenuLinkType[] };
   catalogMenuItems: { value: ExtendedMenuLinkType[] };
@@ -18,6 +20,8 @@ type HoistedType = {
 };
 
 const h = vi.hoisted((): HoistedType => ({
+  isMultiOrganization: false,
+  hasPreferences: true,
   entries: {},
   menuItems: { value: [] },
   catalogMenuItems: { value: [] },
@@ -54,6 +58,16 @@ vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ catalogMenuItems: h.catalogMenuItems, desktopMainMenuItems: h.menuItems }),
   useWhiteLabeling: () => ({ themeLogoUrl: ref("") }),
 }));
+
+vi.mock("@/shared/account/composables/useUser", async () => {
+  const { computed: vueComputed } = await import("vue");
+  return { useUser: () => ({ isMultiOrganization: vueComputed(() => h.isMultiOrganization) }) };
+});
+
+vi.mock("@/shared/layout/composables/usePreferencesMenu", async () => {
+  const { computed: vueComputed } = await import("vue");
+  return { usePreferencesMenu: () => ({ hasPreferences: vueComputed(() => h.hasPreferences) }) };
+});
 
 const plate = await vi.hoisted(async () => {
   const { ref: vueRef } = await import("vue");
@@ -134,6 +148,8 @@ function shownItems(): ExtendedMenuLinkType[] {
 
 beforeEach(() => {
   plate.stuck.value = false;
+  h.isMultiOrganization = false;
+  h.hasPreferences = true;
   h.entries = STATUS_ENTRIES;
   h.menuItems.value = [];
   h.catalogMenuItems.value = [];
@@ -209,6 +225,7 @@ describe("HeaderPlate icons menu", () => {
   });
 
   it("keeps the built-in items without a route, such as the organization switcher, in their places", () => {
+    h.isMultiOrganization = true;
     h.menuItems.value = [NOTIFICATIONS, BUILT_IN_CART, ORGANIZATIONS];
     h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
 
@@ -216,6 +233,7 @@ describe("HeaderPlate icons menu", () => {
   });
 
   it("keeps the preferences, the account and the organizations menus after the theme's links", () => {
+    h.isMultiOrganization = true;
     h.menuItems.value = [BUILT_IN_CART, PREFERENCES, ACCOUNT, ORGANIZATIONS];
     h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
 
@@ -223,10 +241,29 @@ describe("HeaderPlate icons menu", () => {
   });
 });
 
+describe("HeaderPlate controls with nothing to offer", () => {
+  beforeEach(() => {
+    h.entries = {};
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES, ORGANIZATIONS];
+  });
+
+  it("gives the organizations menu no place for a member of one organization", () => {
+    expect(shownItems()).toEqual([BUILT_IN_CART, PREFERENCES]);
+  });
+
+  it("gives the preferences menu no place when the store offers no choice", () => {
+    h.isMultiOrganization = true;
+    h.hasPreferences = false;
+
+    expect(shownItems()).toEqual([BUILT_IN_CART, ORGANIZATIONS]);
+  });
+});
+
 describe("HeaderPlate header menu controls", () => {
   const SWITCHER = { name: "OrganizationSwitcher", template: `<div data-test-id="organizations-menu" />` };
 
   beforeEach(() => {
+    h.isMultiOrganization = true;
     h.entries = { headerMenu: { organizations: { component: SWITCHER } } };
     h.menuItems.value = [BUILT_IN_CART, ORGANIZATIONS];
   });
