@@ -105,7 +105,7 @@ vi.mock("vue-i18n", () => ({
 
 const VcBadgeStub = { name: "VcBadge", template: "<span><slot /></span>" };
 
-function mountPlate(root: object = HeaderPlate) {
+function mountPlate(root: object = HeaderPlate, props: Record<string, unknown> = {}) {
   const page = { render: () => null };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -119,6 +119,7 @@ function mountPlate(root: object = HeaderPlate) {
   });
 
   return mount(root, {
+    props,
     global: {
       plugins: [router],
       components: { ExtensionPoint, ExtensionPointList },
@@ -278,8 +279,7 @@ describe("HeaderPlate header menu controls", () => {
 
 describe("HeaderPlate pinned", () => {
   it.each([true, false])("tells the category row whether the plate is pinned: %s", async (isStuck) => {
-    const wrapper = mountPlate();
-    await wrapper.setProps({ isMegaMenuShown: true });
+    const wrapper = mountPlate(HeaderPlate, { isMegaMenuShown: true });
 
     plate.stuck.value = isStuck;
     await nextTick();

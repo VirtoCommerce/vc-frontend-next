@@ -28,9 +28,11 @@ describe("useStuckPlate", () => {
     });
 
     const isPlateShown = ref(true);
-    const Other = defineComponent({ render: () => null });
+    const Other = defineComponent({ setup: () => () => null });
     const wrapper = mount(
-      defineComponent({ render: () => h(KeepAlive, null, { default: () => h(isPlateShown.value ? Plate : Other) }) }),
+      defineComponent({
+        setup: () => () => h(KeepAlive, null, { default: () => h(isPlateShown.value ? Plate : Other) }),
+      }),
       { attachTo: document.body },
     );
     await nextTick();
