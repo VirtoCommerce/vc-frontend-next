@@ -287,6 +287,7 @@ import ProductsFilters from "./products-filters.vue";
 import ViewMode from "./view-mode.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { FiltersDisplayOrderType, ProductsFiltersType, ProductsSearchParamsType } from "@/shared/catalog";
+import type { ComponentPublicInstance } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import ActiveFilterChips from "@/shared/catalog/components/active-filter-chips.vue";
 import CategoryControls from "@/shared/catalog/components/category/category-controls.vue";
@@ -448,7 +449,7 @@ const { selectedAddress } = useShipToLocation();
 
 const savedViewMode = useLocalStorage<ViewModeType>("viewMode", "grid");
 
-const categoryProducts = useTemplateRef("categoryProducts");
+const categoryProducts = useTemplateRef<ComponentPublicInstance>("categoryProducts");
 const gridColumns = useCatalogGridColumns(() => categoryProducts.value?.$el as HTMLElement | undefined);
 
 /** Whole rows per page: 16 cards on three columns left a row of one at the foot of every page. */

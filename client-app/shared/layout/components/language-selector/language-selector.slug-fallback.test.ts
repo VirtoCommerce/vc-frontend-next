@@ -30,19 +30,9 @@ vi.mock("@/core/composables/useLanguages", () => ({
 
 vi.mock("@/core/api/graphql/slugInfo/queries/getSlugInfo", () => ({ getSlugInfo: hoisted.getSlugInfo }));
 
-vi.mock("@/shared/broadcast", () => ({
-  dataChangedEvent: "data-changed",
+vi.mock("@/shared/broadcast/composables/useBroadcast", () => ({
   useBroadcast: () => ({ emit: vi.fn() }),
 }));
-
-// The theme's selector switches through useLocaleSwitch, which also re-prices the cart on a currency change.
-vi.mock("@/core/composables", () => ({
-  useCurrency: () => ({ currentCurrency: ref(undefined), supportedCurrencies: ref([]), saveCurrencyCode: vi.fn() }),
-}));
-
-vi.mock("@/shared/cart", () => ({ useShortCart: () => ({ cart: ref(undefined) }) }));
-
-vi.mock("@vue/apollo-composable", () => ({ useMutation: () => ({ mutate: vi.fn() }) }));
 
 const VcDropdownMenuStub = defineComponent({
   name: "VcDropdownMenu",

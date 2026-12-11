@@ -11,8 +11,6 @@ import LinkDefault from "@/shared/layout/components/header/_internal/link-compon
 type EntryType = { component?: object; use?: () => Record<string, unknown> };
 
 type HoistedType = {
-  isAuthenticated: boolean;
-  isMultiOrganization: boolean;
   entries: Record<string, Record<string, EntryType>>;
   menuItems: { value: ExtendedMenuLinkType[] };
   catalogMenuItems: { value: ExtendedMenuLinkType[] };
@@ -20,8 +18,6 @@ type HoistedType = {
 };
 
 const h = vi.hoisted((): HoistedType => ({
-  isAuthenticated: true,
-  isMultiOrganization: false,
   entries: {},
   menuItems: { value: [] },
   catalogMenuItems: { value: [] },
@@ -56,18 +52,13 @@ vi.mock("@/core/composables", () => ({
   useWhiteLabeling: () => ({ themeLogoUrl: ref("") }),
 }));
 
-vi.mock("@/shared/account/composables/useUser", async () => {
-  const { computed: vueComputed } = await import("vue");
-  return {
-    useUser: () => ({
-      isAuthenticated: vueComputed(() => h.isAuthenticated),
-      isMultiOrganization: vueComputed(() => h.isMultiOrganization),
-    }),
-  };
+const plate = await vi.hoisted(async () => {
+  const { ref: vueRef } = await import("vue");
+  return { stuck: vueRef(false) };
 });
 
 vi.mock("@/shared/layout/composables/useStuckPlate", () => ({
-  useStuckPlate: () => ({ stuck: ref(false) }),
+  useStuckPlate: () => ({ stuck: plate.stuck }),
 }));
 
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
@@ -127,9 +118,6 @@ function mountPlate(root: object = HeaderPlate) {
         SearchBar: true,
         MegaMenu: true,
         CatalogMenu: true,
-        HeaderPreferencesMenu: true,
-        HeaderAccountMenu: { template: `<div data-test-id="account-menu" />` },
-        HeaderOrganizationsMenu: { props: ["item"], template: `<div data-test-id="organizations-menu" />` },
       },
     },
   });
@@ -142,8 +130,7 @@ function shownItems(): ExtendedMenuLinkType[] {
 }
 
 beforeEach(() => {
-  h.isAuthenticated = true;
-  h.isMultiOrganization = false;
+  plate.stuck.value = false;
   h.entries = STATUS_ENTRIES;
   h.menuItems.value = [];
   h.catalogMenuItems.value = [];
@@ -151,12 +138,10 @@ beforeEach(() => {
 });
 
 describe("HeaderPlate status slot", () => {
-  it("renders what modules register for the header status, beside the account menu", () => {
+  it("renders what modules register for the header status", () => {
     const wrapper = mountPlate();
-    const end = wrapper.find(".header-plate__end");
 
-    expect(end.find("[data-test-id='punchout-mode-label']").exists()).toBe(true);
-    expect(end.html().indexOf("punchout-mode-label")).toBeLessThan(end.html().indexOf("account-menu"));
+    expect(wrapper.find(".header-plate__status [data-test-id='punchout-mode-label']").exists()).toBe(true);
   });
 });
 
@@ -221,33 +206,31 @@ describe("HeaderPlate icons menu", () => {
   });
 });
 
-describe("HeaderPlate organizations", () => {
+describe("HeaderPlate header menu controls", () => {
+  const SWITCHER = { name: "OrganizationSwitcher", template: `<div data-test-id="organizations-menu" />` };
+
   beforeEach(() => {
-    h.entries = {};
+    h.entries = { headerMenu: { organizations: { component: SWITCHER } } };
     h.menuItems.value = [BUILT_IN_CART, ORGANIZATIONS];
   });
 
-  it("opens the organizations from the pod at the account end, not from a link of the row", () => {
-    h.isMultiOrganization = true;
-
+  it("draws an item the header menu registers a component for with that component, in the row", () => {
     const wrapper = mountPlate();
 
-    expect(wrapper.find(".header-plate__end [data-test-id='organizations-menu']").exists()).toBe(true);
+    expect(wrapper.find(".header-plate__links [data-test-id='organizations-menu']").exists()).toBe(true);
     expect(shownItems()).toEqual([BUILT_IN_CART]);
   });
+});
 
-  it("renders nothing for a member of one organization", () => {
+describe("HeaderPlate pinned", () => {
+  it.each([true, false])("tells the category row whether the plate is pinned: %s", async (isStuck) => {
     const wrapper = mountPlate();
+    await wrapper.setProps({ isMegaMenuShown: true });
 
-    expect(wrapper.find("[data-test-id='organizations-menu']").exists()).toBe(false);
-    expect(shownItems()).toEqual([BUILT_IN_CART]);
-  });
+    plate.stuck.value = isStuck;
+    await nextTick();
 
-  it("renders nothing when the store's menu has no organizations item", () => {
-    h.isMultiOrganization = true;
-    h.menuItems.value = [BUILT_IN_CART];
-
-    expect(mountPlate().find("[data-test-id='organizations-menu']").exists()).toBe(false);
+    expect(wrapper.getComponent({ name: "MegaMenu" }).props("stuck")).toBe(isStuck);
   });
 });
 

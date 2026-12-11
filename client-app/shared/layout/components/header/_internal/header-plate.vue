@@ -31,7 +31,7 @@
         <SearchBar class="header-plate__search" />
 
         <ul class="header-plate__links">
-          <li v-for="item in linkItems" :key="item.id" :data-test-id="item.dataTestId">
+          <li v-for="item in iconsMenuItems" :key="item.id" :data-test-id="item.dataTestId">
             <ExtensionPoint category="headerMenu" :name="item.id" :item="item">
               <template #default="{ extensionProps }">
                 <LinkDefault :item="item" :count="toValue(extensionProps?.count)" />
@@ -40,28 +40,14 @@
           </li>
         </ul>
 
-        <div class="header-plate__end">
-          <HeaderPreferencesMenu />
-
-          <div class="header-plate__status">
-            <ExtensionPointList category="topHeaderStatus" />
-          </div>
-
-          <template v-if="isAuthenticated">
-            <HeaderAccountMenu />
-
-            <HeaderOrganizationsMenu v-if="isMultiOrganization && organizationsItem" :item="organizationsItem" />
-          </template>
-
-          <VcButton v-else :to="ROUTES.SIGN_IN.PATH" size="sm" data-test-id="sign-in-link">
-            {{ $t("shared.layout.header.link_sign_in") }}
-          </VcButton>
+        <div class="header-plate__status">
+          <ExtensionPointList category="topHeaderStatus" />
         </div>
       </nav>
 
       <!-- Second row of the same plate. It collapses to zero height once the plate sticks,
            so a scrolled page keeps a single-row header. -->
-      <MegaMenu v-if="isMegaMenuShown" ref="mega" class="header-plate__mega" />
+      <MegaMenu v-if="isMegaMenuShown" ref="mega" :stuck="stuck" class="header-plate__mega" />
     </div>
 
     <transition
@@ -86,15 +72,10 @@ import { onClickOutside, syncRefs, useElementBounding, useScrollLock } from "@vu
 import { computed, nextTick, onDeactivated, ref, shallowRef, toValue, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useNavigations, useWhiteLabeling } from "@/core/composables";
-import { ROUTES } from "@/router/routes/constants";
-import { useUser } from "@/shared/account/composables/useUser";
 import { useStuckPlate } from "@/shared/layout/composables/useStuckPlate";
 import { useThemeChrome } from "@/shared/layout/composables/useThemeChrome";
 import { getPreviewSectionAttrs } from "@/shared/static-content/sections";
 import CatalogMenu from "./catalog-menu.vue";
-import HeaderAccountMenu from "./header-account-menu.vue";
-import HeaderOrganizationsMenu from "./header-organizations-menu.vue";
-import HeaderPreferencesMenu from "./header-preferences-menu.vue";
 import LinkDefault from "./link-components/link-default.vue";
 import MegaMenu from "./mega-menu.vue";
 import SearchBar from "./search-bar/search-bar.vue";
@@ -110,7 +91,6 @@ defineProps<IProps>();
 
 const router = useRouter();
 const route = useRoute();
-const { isAuthenticated, isMultiOrganization } = useUser();
 const { themeLogoUrl } = useWhiteLabeling();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
 const { catalogMenuItems, desktopMainMenuItems } = useNavigations();
@@ -128,10 +108,6 @@ const iconsMenuItems = computed<ExtendedMenuLinkType[]>(() =>
       })
     : desktopMainMenuItems.value,
 );
-
-// The organizations item is the pod at the account end, not a link of this row.
-const organizationsItem = computed(() => iconsMenuItems.value.find((item) => item.id === "organizations"));
-const linkItems = computed(() => iconsMenuItems.value.filter((item) => item.id !== "organizations"));
 
 const plate = ref<HTMLElement | null>(null);
 const catalogMenuElement = shallowRef<HTMLElement | null>(null);
@@ -211,18 +187,13 @@ defineExpose({ pinnedHeight });
   // A preset whose header colour equals its canvas hands the glass its own fill.
   --glass: var(--header-plate-glass, var(--header-bottom-bg-color));
 
-  // The row plates the account and organizations menus draw on, declared once so they
-  // cannot drift apart: a neutral hover, the warm secondary plate for "you are here".
-  --header-menu-hover-bg: theme("colors.neutral.100");
-  --header-menu-active-bg: theme("colors.secondary.100");
-
   // One handle for both rows of the plate: the logo row lives here, the category row in
   // mega-menu.vue, and two separate numbers would part company on the first edit.
   --header-row-pad-x: 1.5rem;
 
   // One curve for everything that moves when the plate pins, so the height it gives up and
   // the padding that takes its place cancel out at every frame rather than only at the ends.
-  --stick-ease: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --stick-ease: var(--app-header-transition, 0.25s cubic-bezier(0.4, 0, 0.2, 1));
 
   // .app-header owns stickiness, the page inset and the height vars.
   @apply relative z-[2];
@@ -235,16 +206,10 @@ defineExpose({ pinnedHeight });
     --mega-menu-height: 0px;
     --mega-menu-border-color: transparent;
 
-    // The icon row loses its captions and closes up: the label's own type shrinks to nothing and
-    // the two maxima follow it down, the items give back 2 of their inset, and 4 of gap comes
-    // back between what is left — otherwise the bare 24px icons sit almost touching. Set as
-    // plain properties because the links are another block's elements; bottom-header-link
-    // declares what each one means.
-    --header-link-label-font-size: 0px;
-    --header-link-label-max-h: 0px;
-    --header-link-label-max-w: 0px;
-    --header-link-label-opacity: 0;
-    --header-link-pad-x: theme("padding[2.5]");
+    // The icon row loses its captions and closes up, and 4 of gap comes back between what is
+    // left — otherwise the bare 24px icons sit almost touching. The links are another block's
+    // elements: the design's bottom-header-link folds its caption on this one scale.
+    --bottom-header-link-label-scale: 0;
     --header-links-gap: theme("gap.1");
 
     // The plate gives its height back to the page ON SCREEN, and keeps every pixel of it
@@ -386,13 +351,6 @@ defineExpose({ pinnedHeight });
 
     gap: var(--header-links-gap, 0px);
     transition: gap var(--stick-ease);
-  }
-
-  &__end {
-    // 10, not the 8 the rest of the row uses, and 8 of clear air before it: the pill and the
-    // avatar are a pair apart from the icon links, and at an equal gap they read as two more
-    // links. The design spends both numbers on exactly that separation.
-    @apply flex flex-none items-center gap-2.5 ms-2;
   }
 
   // Status labels from modules (punch-out mode) are drawn for upstream's top bar: 14px on a dark

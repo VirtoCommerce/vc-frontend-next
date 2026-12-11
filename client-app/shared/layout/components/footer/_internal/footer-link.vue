@@ -1,20 +1,18 @@
 <template>
-  <span>
-    <a
-      v-if="isExternalLink"
-      class="footer-link"
-      target="_blank"
-      rel="noopener noreferrer"
-      :href="props.to as string"
-      :title="title"
-    >
-      {{ title }}
-    </a>
+  <a
+    v-if="isExternalLink"
+    class="footer-link"
+    :title="title"
+    target="_blank"
+    rel="noopener noreferrer"
+    :href="props.to as string"
+  >
+    {{ title }}
+  </a>
 
-    <router-link v-else class="footer-link" active-class="footer-link--active" :to="props.to || '#'" :title="title">
-      <slot>{{ title }}</slot>
-    </router-link>
-  </span>
+  <router-link v-else class="footer-link" active-class="footer-link--active" :title="title" :to="props.to || '#'">
+    <slot>{{ title }}</slot>
+  </router-link>
 </template>
 
 <script setup lang="ts">
@@ -36,12 +34,10 @@ const isExternalLink = computed(() => {
 
 <style lang="scss">
 .footer-link {
-  @apply block truncate text-sm text-[--footer-top-link-color];
+  @apply block text-sm text-[--footer-top-link-color] truncate;
 
-  // Below the desktop ladder the columns are narrow enough that truncating would cut most
-  // captions, so the link wraps instead and takes the taller tap target that comes with it.
-  @media (width < theme("screens.lg")) {
-    @apply overflow-visible whitespace-normal py-[0.3125rem] text-[0.90625rem]/[1.35];
+  @media (width < theme("screens.sm")) {
+    @apply overflow-visible whitespace-normal break-words;
   }
 
   &:hover {

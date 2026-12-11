@@ -13,25 +13,31 @@ defineProps<IProps>();
 </script>
 
 <style lang="scss">
-// The round trigger the header's identity menus share (account, organizations), so the pair cannot
-// drift apart. 34: it is the quietest control in the row.
+// The round trigger of the header's account and organizations menus: one look for the pair.
 .header-pod {
-  @apply grid size-[2.125rem] flex-none cursor-pointer place-items-center rounded-full border-0 bg-neutral-200 text-neutral-800;
+  $opened: "";
+
+  --bg-color: theme("colors.neutral.200");
+  --text-color: theme("colors.neutral.800");
+  --vc-icon-color: currentColor;
+
+  @apply grid size-[2.125rem] flex-none place-items-center rounded-full bg-[--bg-color] text-[--text-color];
+
+  &--opened {
+    $opened: &;
+
+    --bg-color: theme("colors.secondary.800");
+    --text-color: theme("colors.additional.50");
+  }
+
+  &:hover:not(#{$opened}) {
+    --bg-color: theme("colors.neutral.300");
+    // A step deeper than the rest ink: neutral-800 on this fill falls under 4.5:1 in coffee and watermelon dark.
+    --text-color: theme("colors.neutral.900");
+  }
 
   @media (prefers-reduced-motion: no-preference) {
-    transition:
-      background var(--transition-duration, 0.2s) ease,
-      color var(--transition-duration, 0.2s) ease;
-  }
-
-  &:hover {
-    @apply bg-neutral-300;
-  }
-
-  // The open pod stays inverted under the pointer too; plain `--opened` loses to `:hover`.
-  &--opened,
-  &--opened:hover {
-    @apply bg-neutral-950 text-additional-50;
+    @apply transition-colors;
   }
 }
 </style>
