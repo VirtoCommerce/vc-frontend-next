@@ -46,6 +46,9 @@ const BUILT_IN_CART: ExtendedMenuLinkType = {
 const MY_LIST: ExtendedMenuLinkType = { id: "my-list", title: "My list", route: { name: "MyList" } };
 
 const ORGANIZATIONS: ExtendedMenuLinkType = { id: "organizations", title: "Organizations", icon: "case" };
+const NOTIFICATIONS: ExtendedMenuLinkType = { id: "push-messages", title: "Notifications", icon: "notification-v2" };
+const PREFERENCES: ExtendedMenuLinkType = { id: "preferences", title: "Preferences" };
+const ACCOUNT: ExtendedMenuLinkType = { id: "account", title: "Account menu" };
 
 vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ catalogMenuItems: h.catalogMenuItems, desktopMainMenuItems: h.menuItems }),
@@ -203,6 +206,20 @@ describe("HeaderPlate icons menu", () => {
     h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
 
     expect(shownItems()).toEqual([{ id: "/help", title: "Help", route: "/help" }]);
+  });
+
+  it("keeps the built-in items without a route, such as the organization switcher, in their places", () => {
+    h.menuItems.value = [NOTIFICATIONS, BUILT_IN_CART, ORGANIZATIONS];
+    h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
+
+    expect(shownItems()).toEqual([NOTIFICATIONS, { id: "/help", title: "Help", route: "/help" }, ORGANIZATIONS]);
+  });
+
+  it("keeps the preferences, the account and the organizations menus after the theme's links", () => {
+    h.menuItems.value = [BUILT_IN_CART, PREFERENCES, ACCOUNT, ORGANIZATIONS];
+    h.iconsMenuLinks.value = [{ title: "Help", route: "/help" }];
+
+    expect(shownItems()).toEqual([{ id: "/help", title: "Help", route: "/help" }, PREFERENCES, ACCOUNT, ORGANIZATIONS]);
   });
 });
 
