@@ -150,8 +150,8 @@ html.dark {
 
 // The design's heading ladder: Geologica, sentence case, the display face's tight tracking, and one
 // weight for every level (`--vc-typography-heading-font-weight`, _paprika.scss). Tokens on zero
-// specificity, so a component that names its own heading's size still wins. The font is scoped to
-// the headings here, so a bare h1-h6 keeps its own.
+// specificity, so a component that names its own heading's size still wins. The face itself comes
+// from `--vc-heading-font-family` (_paprika.scss), which the store's published styles can replace.
 //
 // The wide step is `4xl`, not `2xl`: at the 1512 the design is drawn and shown at, the kit's `2xl`
 // (1440) has already fired and every heading would render one step larger than the design. The
@@ -162,7 +162,6 @@ html.dark {
 :where(.vc-typography--variant--h4),
 :where(.vc-typography--variant--h5),
 :where(.vc-typography--variant--h6) {
-  --vc-heading-font-family: theme("fontFamily.geologica");
   --vc-typography-font-weight: var(--vc-typography-heading-font-weight);
   --vc-typography-text-transform: none;
 }
