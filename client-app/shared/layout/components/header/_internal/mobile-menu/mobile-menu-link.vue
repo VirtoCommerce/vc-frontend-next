@@ -117,7 +117,7 @@ const toValue = computed(() => {
   @apply flex min-h-10 w-full items-center gap-x-3 py-1 text-left text-[0.9375rem] leading-tight tracking-[0.01em];
 
   &--big {
-    @apply font-geologica text-[1.0625rem] font-semibold;
+    @apply font-heading text-[1.0625rem] font-semibold;
   }
 
   &__icon {

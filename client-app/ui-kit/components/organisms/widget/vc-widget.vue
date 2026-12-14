@@ -316,7 +316,7 @@ watchEffect(() => {
   }
 
   &__title {
-    @apply font-geologica flex flex-col justify-center min-w-0 grow text-[length:--title-size] break-words;
+    @apply font-heading flex flex-col justify-center min-w-0 grow text-[length:--title-size] break-words;
 
     font-weight: var(--vc-widget-title-font-weight, var(--vc-heading-font-weight, theme("fontWeight.bold")));
     text-transform: var(--vc-widget-title-text-transform, var(--vc-heading-text-transform, uppercase));

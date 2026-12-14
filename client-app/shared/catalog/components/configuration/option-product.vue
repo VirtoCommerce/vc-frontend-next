@@ -83,7 +83,7 @@ function getProperties(properties: DeepReadonly<Property[]>) {
   // The design sets a product's name in the display face wherever it appears, this row included;
   // the kit leaves the family to inherit, and inside a widget's header context that is the body face.
   &__title {
-    @apply font-geologica;
+    @apply font-heading;
   }
 }
 </style>

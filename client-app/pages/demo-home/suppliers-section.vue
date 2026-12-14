@@ -86,7 +86,7 @@ const { t } = useI18n();
   }
 
   &__supplier-name {
-    @apply block truncate font-geologica text-[15px] font-bold leading-[1.55];
+    @apply block truncate font-heading text-[15px] font-bold leading-[1.55];
   }
 
   &__supplier-role {
@@ -102,7 +102,7 @@ const { t } = useI18n();
   }
 
   &__stat-value {
-    @apply block font-geologica text-5xl font-bold leading-none tracking-tight;
+    @apply block font-heading text-5xl font-bold leading-none tracking-tight;
 
     font-variant-numeric: tabular-nums;
   }

@@ -244,7 +244,7 @@ const settingsMenuItem: ExtendedMenuLinkType = {
   }
 
   &__user {
-    @apply mb-2 mt-1 flex flex-row items-center gap-3 font-geologica;
+    @apply mb-2 mt-1 flex flex-row items-center gap-3 font-heading;
 
     color: var(--mobile-menu-text-color);
   }

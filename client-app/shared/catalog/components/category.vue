@@ -1118,7 +1118,7 @@ onMounted(() => {
     }
 
     .vc-widget__title {
-      @apply font-geologica text-lg normal-case leading-[1.375rem] tracking-[-0.02em] text-neutral-950;
+      @apply font-heading text-lg normal-case leading-[1.375rem] tracking-[-0.02em] text-neutral-950;
     }
 
     .vc-widget__prepend-append,
@@ -1235,7 +1235,7 @@ onMounted(() => {
   &__title {
     --vc-typography-text-transform: none;
 
-    @apply font-geologica text-[1.875rem] font-semibold leading-[1.12] tracking-[-0.03em];
+    @apply font-heading text-[1.875rem] font-semibold leading-[1.12] tracking-[-0.03em];
 
     @media (min-width: 1920px) {
       @apply text-[2.0625rem];
