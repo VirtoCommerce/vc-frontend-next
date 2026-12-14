@@ -43,9 +43,9 @@
 </template>
 
 <script setup lang="ts">
-import { useLocaleSwitch } from "@/shared/layout/composables";
+import { useCurrencySwitch } from "@/shared/layout/composables/useCurrencySwitch";
 
-const { currentCurrency, supportedCurrencies, selectCurrency: select } = useLocaleSwitch();
+const { currentCurrency, supportedCurrencies, selectCurrency: select } = useCurrencySwitch();
 </script>
 
 <style lang="scss">

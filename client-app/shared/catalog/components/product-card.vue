@@ -531,7 +531,7 @@ const variationsCount = computed(() =>
       --vc-product-title-link-color: theme("colors.neutral.950");
       --vc-product-title-link-hover-color: theme("colors.accent.600");
 
-      @apply mt-1.5 h-[2.64em] font-geologica text-[0.9375rem] font-semibold tracking-[-0.008em];
+      @apply mt-1.5 h-[2.64em] font-heading text-[0.9375rem] font-semibold tracking-[-0.008em];
     }
 
     // The kit pins the title's own line-height; the text inside it takes the design's.
@@ -555,7 +555,7 @@ const variationsCount = computed(() =>
     :deep(.vc-product-price) {
       --vc-product-price-font-size: 1.1875rem;
 
-      @apply mt-2.5 gap-x-1.5 font-geologica tracking-[-0.02em];
+      @apply mt-2.5 gap-x-1.5 font-heading tracking-[-0.02em];
     }
 
     :deep(.vc-product-price__actual) {
@@ -769,7 +769,7 @@ const variationsCount = computed(() =>
     // In the row the name is a link again, in the kit's link blue: the row is read across to the
     // product, not scanned for what a thing is.
     :deep(.vc-product-title) {
-      @apply mt-0 self-center font-geologica text-[0.9375rem] font-bold tracking-[-0.008em];
+      @apply mt-0 self-center font-heading text-[0.9375rem] font-bold tracking-[-0.008em];
     }
 
     :deep(.vc-product-title__text) {
@@ -799,7 +799,7 @@ const variationsCount = computed(() =>
     :deep(.vc-product-price) {
       --vc-product-price-font-size: 1.25rem;
 
-      @apply font-geologica tracking-[-0.02em];
+      @apply font-heading tracking-[-0.02em];
 
       @apply m-0 flex w-full min-w-0 flex-row flex-wrap items-baseline justify-start gap-x-1.5 whitespace-nowrap text-start;
 

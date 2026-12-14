@@ -21,7 +21,12 @@ import {
   extensionPointsPlugin,
   permissionsPlugin,
 } from "@/core/plugins";
-import { installThemeSnapshotNavigation, setupThemePalette, startThemeSnapshot } from "@/core/theme-snapshot";
+import {
+  installThemeSnapshotNavigation,
+  setupThemePalette,
+  setupThemeStyles,
+  startThemeSnapshot,
+} from "@/core/theme-snapshot";
 import { extractHostname, getImageUrl, Logger } from "@/core/utilities";
 import { getDesign, loadDesignStyles, loadPresetStyles, setDesignAttribute } from "@/core/utilities/design";
 import { ignoreChunkLoadFailure } from "@/core/utilities/optional-chunk";
@@ -54,6 +59,7 @@ import {
   setLandingPageLayout,
   templateBlocks,
 } from "@/shared/static-content";
+import { toAssetUrl } from "@/shared/static-content/custom-sections/urls";
 import { uiKit } from "@/ui-kit";
 import { getLocales as getUIKitLocales, setDefaultIconVariant, setLogger } from "@/ui-kit/utilities";
 import App from "./App.vue";
@@ -272,11 +278,13 @@ export default async () => {
 
   setWhiteLabelingSettings(whiteLabelingSetting);
   // VCST-6030 demo branch: the conference theme is pinned here so it does not depend on
-  // the store's preset setting. A palette published in Site Builder still repaints its colours.
+  // the store's preset setting. A palette published in Site Builder still repaints its colours,
+  // and published theme styles still set its fonts and style tokens.
   // Drop this constant and restore `themePresetName` with `setupThemePalette(() => !!themePresetName.value)`
   // to bring back backend-driven presets.
   await addPresetToThemeContext(DEMO_THEME_PRESET);
   setupThemePalette(() => false);
+  setupThemeStyles(toAssetUrl);
   // Awaited before mount with the design styles, so a preset's stylesheet never paints late.
   const presetStylesReady = loadPresetStyles(themeContext.value.activePresetName ?? "");
 

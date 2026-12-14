@@ -342,11 +342,9 @@
     "layout": {
       "header": {
         "top_header": {
-          "link_dashboard": "@:common.links.dashboard",
           "link_contact_us": "Kontakt",
           "call_us_label": "Zadzwoń do nas: ",
           "logged_in_as": "zalogowany jako",
-          "account_menu_label": "Menu konta",
           "back_to_operator": "Wróć do {name}",
           "switching_back": "Powrót…",
           "no_results": "Nie znaleziono wyników",
@@ -361,17 +359,6 @@
         "bottom_header": {
           "catalog_menu_button": "Katalog",
           "main_menu": "Menu główne"
-        },
-        "preferences_menu": {
-          "aria_label": "Waluta, język i motyw",
-          "currency": "Waluta",
-          "appearance": "Wygląd",
-          "language": "Język",
-          "theme": {
-            "light": "Jasny",
-            "dark": "Ciemny",
-            "system": "Systemowy"
-          }
         },
         "link_sign_in": "Zaloguj się",
         "link_register_now": "Zarejestruj się teraz",
@@ -428,6 +415,23 @@
         "organization_switcher": {
           "trigger_label": "{title}: {name}"
         },
+        "preferences_menu": {
+          "title": "Preferencje",
+          "trigger_label": "{title}: {value}",
+          "currency": "Waluta",
+          "appearance": "Motyw",
+          "language": "Język",
+          "color_modes": {
+            "light": "Jasny",
+            "dark": "Ciemny",
+            "system": "Systemowy"
+          }
+        },
+        "account_menu": {
+          "title": "Menu konta",
+          "trigger_label": "{title}: {name}",
+          "sections": "Sekcje konta"
+        },
         "link_with_count": "{title}: {count}",
         "cart_items_tooltip": "Brak produktów | {n} produkt | {n} produkty | {n} produktów"
       },
@@ -460,7 +464,8 @@
         "builder_io_page_link": "Strona Builder.io",
         "all_rights_reserved": "Wszelkie prawa zastrzeżone.",
         "asp_net_e_commerce_platform": "Platforma e-commerce ASP.NET {0}",
-        "by_virto": "Virto Commerce"
+        "by_virto": "Virto Commerce",
+        "aria_label": "Stopka"
       },
       "search_bar": {
         "enter_keyword_placeholder": "Szukaj produktów i części",
@@ -1154,8 +1159,7 @@
       },
       "share_wishlist_modal": {
         "title": "Udostępnij „{listName}”",
-        "who_can_access_label": "Kto ma dostęp",
-        "scope_selected": "{label}, wybrano"
+        "who_can_access_label": "Kto ma dostęp"
       },
       "stop_sharing_modal": {
         "title": "Zatrzymać udostępnianie tej listy?",
@@ -2037,7 +2041,7 @@
     "AlreadyMemberOfOrganization": "Ta osoba jest już członkiem tej organizacji",
     "DuplicateEmail": "E-mail {0} jest już zajęty",
     "DuplicateUserName": "Nazwa użytkownika {0} jest już zajęta",
-    "InvalidEmail": "Proszę wprowadzić prawidłowy adres e-mail, np. johndoe@gmail.com",
+    "InvalidEmail": "Proszę wprowadzić prawidłowy adres e-mail, np. johndoe{'@'}gmail.com",
     "InvalidPasswordHasherCompatibilityMode": "Podany PasswordHasherCompatibilityMode jest nieprawidłowy",
     "InvalidPasswordHasherIterationCount": "Liczba iteracji musi być dodatnią liczbą całkowitą",
     "InvalidToken": "Token jest nieprawidłowy lub wygasł",

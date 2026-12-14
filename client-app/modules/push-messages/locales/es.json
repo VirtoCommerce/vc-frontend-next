@@ -1,8 +1,8 @@
 {
   "push_messages": {
     "title": "Notificaciones",
-    "header_title": "Alertas",
     "menu_item_name": "Notificaciones",
+    "alerts": "Alertas",
     "empty_list": "No tienes nuevas notificaciones en este momento",
     "options": {
       "make_all_as_read": "Marcar todo como leído",

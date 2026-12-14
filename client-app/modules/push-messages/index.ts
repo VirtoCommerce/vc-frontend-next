@@ -38,8 +38,7 @@ const menuItems: DeepPartial<MenuType> = {
       main: [
         {
           id: "push-messages",
-          // The header link alone is renamed; the menus and the page keep theirs.
-          title: "push_messages.header_title",
+          title: "push_messages.alerts",
           icon: "notification-v2",
           priority: 40,
         },

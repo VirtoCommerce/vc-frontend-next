@@ -434,7 +434,7 @@ function sendGASelectItemEvent(product: Product): void {
   }
 
   &__empty-title {
-    @apply m-0 font-geologica text-[1.0625rem] font-bold text-neutral-950;
+    @apply m-0 font-heading text-[1.0625rem] font-bold text-neutral-950;
   }
 
   &__empty-hint {

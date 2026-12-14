@@ -14,7 +14,9 @@ export function useStuckPlate(element: Ref<HTMLElement | null>) {
 
   function update() {
     if (element.value) {
-      stuck.value = element.value.getBoundingClientRect().top <= 0.5;
+      const { top, height } = element.value.getBoundingClientRect();
+      // A plate with no box (held by KeepAlive, not rendered) is never pinned.
+      stuck.value = height > 0 && top <= 0.5;
     }
   }
 

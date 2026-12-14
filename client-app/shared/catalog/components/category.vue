@@ -287,6 +287,7 @@ import ProductsFilters from "./products-filters.vue";
 import ViewMode from "./view-mode.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { FiltersDisplayOrderType, ProductsFiltersType, ProductsSearchParamsType } from "@/shared/catalog";
+import type { ComponentPublicInstance } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import ActiveFilterChips from "@/shared/catalog/components/active-filter-chips.vue";
 import CategoryControls from "@/shared/catalog/components/category/category-controls.vue";
@@ -448,7 +449,7 @@ const { selectedAddress } = useShipToLocation();
 
 const savedViewMode = useLocalStorage<ViewModeType>("viewMode", "grid");
 
-const categoryProducts = useTemplateRef("categoryProducts");
+const categoryProducts = useTemplateRef<ComponentPublicInstance>("categoryProducts");
 const gridColumns = useCatalogGridColumns(() => categoryProducts.value?.$el as HTMLElement | undefined);
 
 /** Whole rows per page: 16 cards on three columns left a row of one at the foot of every page. */
@@ -1117,7 +1118,7 @@ onMounted(() => {
     }
 
     .vc-widget__title {
-      @apply font-geologica text-lg normal-case leading-[1.375rem] tracking-[-0.02em] text-neutral-950;
+      @apply font-heading text-lg normal-case leading-[1.375rem] tracking-[-0.02em] text-neutral-950;
     }
 
     .vc-widget__prepend-append,
@@ -1234,7 +1235,7 @@ onMounted(() => {
   &__title {
     --vc-typography-text-transform: none;
 
-    @apply font-geologica text-[1.875rem] font-semibold leading-[1.12] tracking-[-0.03em];
+    @apply font-heading text-[1.875rem] font-semibold leading-[1.12] tracking-[-0.03em];
 
     @media (min-width: 1920px) {
       @apply text-[2.0625rem];

@@ -189,7 +189,7 @@ const price = computed<PriceType | { actual: MoneyType; list: MoneyType } | unde
   }
 
   &__value {
-    @apply font-geologica text-[22px] leading-[34px];
+    @apply font-heading text-[22px] leading-[34px];
 
     :deep(.price__actual),
     :deep(.price__value) {

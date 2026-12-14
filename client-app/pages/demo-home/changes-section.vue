@@ -69,7 +69,7 @@ const { t } = useI18n();
   }
 
   &__stat-value {
-    @apply mb-2 block font-geologica text-4xl font-bold leading-none tracking-[-0.035em] text-primary;
+    @apply mb-2 block font-heading text-4xl font-bold leading-none tracking-[-0.035em] text-primary;
 
     font-variant-numeric: tabular-nums;
   }
@@ -91,7 +91,7 @@ const { t } = useI18n();
   }
 
   &__quote-text {
-    @apply font-geologica text-xl font-bold;
+    @apply font-heading text-xl font-bold;
   }
 
   &__who {
@@ -103,7 +103,7 @@ const { t } = useI18n();
   }
 
   &__who-name {
-    @apply block font-geologica text-sm font-bold;
+    @apply block font-heading text-sm font-bold;
   }
 
   &__who-role {
