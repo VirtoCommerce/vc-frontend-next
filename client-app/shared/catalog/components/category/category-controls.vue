@@ -1,28 +1,27 @@
 <template>
   <div class="category-controls">
     <!-- Purchased before -->
-    <!-- The hint hangs on the whole control, not on its label: VcSwitch renders the label slot inside a
-         button of its own, and a tooltip trigger there would be a button inside a button. -->
-    <VcTooltip v-if="isPurchasedBeforeEnabled" hover>
+    <VcTooltip v-if="isPurchasedBeforeEnabled">
       <template #trigger>
-        <VcSwitch
-          v-model="savedPurchasedBefore"
-          :disabled="loading"
-          :aria-label="$t('pages.catalog.purchased_before_filter_card.checkbox_label')"
-          size="sm"
-          label-position="right"
-          test-id="purchased-before-checkbox-filter"
-          @change="$emit('applyPurchasedBefore')"
-        >
-          <span
-            class="category-controls__label"
-            :class="{
-              'category-controls__label--muted': !savedPurchasedBefore,
-            }"
+        <div class="category-controls__switch">
+          <VcSwitch
+            v-model="savedPurchasedBefore"
+            :disabled="loading"
+            size="sm"
+            label-position="right"
+            data-test-id="purchased-before-checkbox-filter"
+            @change="$emit('applyPurchasedBefore')"
           >
-            {{ $t("pages.catalog.purchased_before_filter_card.checkbox_label") }}
-          </span>
-        </VcSwitch>
+            <span
+              class="category-controls__label"
+              :class="{
+                'category-controls__label--muted': !savedPurchasedBefore,
+              }"
+            >
+              {{ $t("pages.catalog.purchased_before_filter_card.checkbox_label") }}
+            </span>
+          </VcSwitch>
+        </div>
       </template>
 
       <template #content>
@@ -31,25 +30,26 @@
     </VcTooltip>
 
     <!-- In Stock -->
-    <VcTooltip hover>
+    <VcTooltip>
       <template #trigger>
-        <VcSwitch
-          v-model="savedInStock"
-          :disabled="loading"
-          :aria-label="$t('common.labels.in_stock')"
-          size="sm"
-          label-position="right"
-          @change="$emit('applyInStock')"
-        >
-          <span
-            class="category-controls__label"
-            :class="{
-              'category-controls__label--muted': !savedInStock,
-            }"
+        <div class="category-controls__switch">
+          <VcSwitch
+            v-model="savedInStock"
+            :disabled="loading"
+            size="sm"
+            label-position="right"
+            @change="$emit('applyInStock')"
           >
-            {{ $t("common.labels.in_stock") }}
-          </span>
-        </VcSwitch>
+            <span
+              class="category-controls__label"
+              :class="{
+                'category-controls__label--muted': !savedInStock,
+              }"
+            >
+              {{ $t("pages.catalog.instock_filter_card.title") }}
+            </span>
+          </VcSwitch>
+        </div>
       </template>
 
       <template #content>
@@ -57,36 +57,35 @@
       </template>
     </VcTooltip>
 
-    <!-- Branch availability -->
-    <!-- A switch, like the two beside it: all three narrow the listing, and a checkbox here read as a
-         different kind of condition. Picking the branches still happens in the modal it opens. -->
-    <VcTooltip hover width="13rem">
+    <!-- Branch availability: opens the branches modal; on while branches are saved, never toggled by itself -->
+    <VcTooltip width="13rem">
       <template #trigger>
-        <VcSwitch
-          :model-value="!!savedBranches.length"
-          :disabled="loading"
-          :aria-label="$t('pages.catalog.branch_availability_filter_card.select_branch_text')"
-          size="sm"
-          label-position="right"
-          @change="$emit('openBranchesModal', false)"
-        >
-          <i18n-t
-            keypath="pages.catalog.branch_availability_filter_card.available_in"
-            tag="span"
-            class="category-controls__availability"
-            :class="{
-              'category-controls__availability--muted': !savedBranches.length,
-            }"
-            scope="global"
+        <div class="category-controls__switch">
+          <VcSwitch
+            :model-value="!!savedBranches.length"
+            :disabled="loading"
+            size="sm"
+            label-position="right"
+            @change="$emit('openBranchesModal', false)"
           >
-            <span
-              class="category-controls__branches"
-              :class="{ 'category-controls__branches--active': savedBranches.length }"
+            <i18n-t
+              keypath="pages.catalog.branch_availability_filter_card.available_in"
+              tag="span"
+              class="category-controls__availability"
+              :class="{
+                'category-controls__availability--muted': !savedBranches.length,
+              }"
+              scope="global"
             >
-              {{ $t("pages.catalog.branch_availability_filter_card.branches", { n: savedBranches.length }) }}
-            </span>
-          </i18n-t>
-        </VcSwitch>
+              <span
+                class="category-controls__branches"
+                :class="{ 'category-controls__branches--active': savedBranches.length }"
+              >
+                {{ $t("pages.catalog.branch_availability_filter_card.branches", { n: savedBranches.length }) }}
+              </span>
+            </i18n-t>
+          </VcSwitch>
+        </div>
       </template>
 
       <template #content>
@@ -122,31 +121,30 @@ interface IProps {
 
 <style lang="scss">
 .category-controls {
-  @apply flex min-w-0 flex-wrap items-center justify-end gap-x-[1.125rem] gap-y-2;
+  @apply flex flex-wrap items-center gap-x-4 gap-y-2;
 
-  // The tooltip wraps each switch in two blocks, and the inner one is a 24px line box with the
-  // inline-flex switch sitting on its baseline — 18px of switch at the top of 24px of line. That put
-  // every switch 3px above the rails beside it.
-  > .vc-tooltip,
-  > .vc-tooltip > .vc-popover__trigger {
-    @apply flex items-center;
+  @media (min-width: theme("screens.xl")) {
+    @apply gap-x-6;
   }
 
-  // A switch carries a state and its label repeats it: an off switch's label goes quiet, so in a
-  // row of three the one that is on reads first.
+  // A block-level box around the switch, so the tooltip's trigger is exactly as tall as the switch.
+  &__switch {
+    @apply flex;
+  }
+
   &__label {
-    @apply whitespace-nowrap text-sm leading-[1.55] text-neutral-950 transition-colors duration-200;
+    @apply whitespace-nowrap text-sm;
 
     &--muted {
-      @apply text-neutral-500;
+      @apply text-neutral;
     }
   }
 
   &__availability {
-    @apply whitespace-nowrap text-sm leading-[1.55] text-neutral-950 transition-colors duration-200;
+    @apply whitespace-nowrap text-sm;
 
     &--muted {
-      @apply text-neutral-500;
+      @apply text-neutral;
     }
   }
 

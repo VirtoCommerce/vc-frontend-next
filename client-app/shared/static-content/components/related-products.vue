@@ -2,9 +2,9 @@
   <!-- Related products section -->
   <VcWidget
     v-if="relatedProducts?.length"
+    class="related-products"
     :title="title"
     prepend-icon="cube"
-    icon-shape
     size="lg"
     v-track-item="relatedProducts"
     data-vc-track="product-list"
@@ -19,8 +19,8 @@
 
     <VcCarousel v-else :slides="relatedProducts" :options="relatedProductsCarouselOptions" navigation>
       <template #slide="{ slide: item }">
-        <div class="h-full p-3">
-          <ProductCardRelated class="h-full" :product="item" />
+        <div class="related-products__slide">
+          <ProductCardRelated class="related-products__card" :product="item" />
         </div>
       </template>
     </VcCarousel>
@@ -68,3 +68,15 @@ const relatedProductsCarouselOptions: ICarouselOptions = {
   },
 };
 </script>
+
+<style lang="scss">
+.related-products {
+  &__slide {
+    @apply h-full p-3;
+  }
+
+  &__card {
+    @apply h-full;
+  }
+}
+</style>

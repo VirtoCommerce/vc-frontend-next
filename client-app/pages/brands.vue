@@ -114,8 +114,10 @@
 
       <VcEmptyView
         v-if="!loading && !sortedNavItems.length"
-        icon="outline-stock"
-        :text="$t('pages.brands.no_results')"
+        :variant="search ? 'search' : 'empty'"
+        icon="catalog"
+        :text="search ? $t('pages.brands.empty_states.no_results.title') : $t('pages.brands.no_results')"
+        :description="search ? $t('pages.brands.empty_states.no_results.description') : undefined"
         data-test-id="brands-empty_view"
       />
     </VcWidget>
@@ -223,9 +225,9 @@ watch(activeNavItem, (newActiveNavItem) => {
   @apply bg-neutral-50 grow;
 
   &__widget {
-    // `--header-p-y` and `--slot-p-t` went with it: VcWidget reads neither, and the class is on
-    // a VcWidget, not on the skeleton that still has a `--header-p-y` of its own.
-    --vc-widget-padding-x: 1.75rem;
+    --header-p-y: 1.25rem;
+    --p-x: 1.75rem;
+    --slot-p-t: 1.75rem;
   }
 
   &__breadcrumbs {

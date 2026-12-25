@@ -1,6 +1,8 @@
 <template>
   <!-- Mobile header -->
-  <MobileHeader v-if="isMobile" />
+  <div v-if="isMobile" class="app-header app-header--mobile">
+    <MobileHeader />
+  </div>
 
   <!-- Desktop header -->
   <template v-else>
@@ -126,6 +128,11 @@ onDeactivated(() => {
 
   @media print {
     @apply hidden;
+  }
+
+  // No box of its own: the mobile header is the sticky piece, and it reads the glass a design sets on this block.
+  &--mobile {
+    @apply contents pointer-events-auto;
   }
 
   // The page inset, and the one step of air ABOVE the plate. Nothing below it: the gap down to

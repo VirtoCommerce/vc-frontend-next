@@ -1,5 +1,5 @@
 <template>
-  <MobileMenuLink :link="item" :count="count" big @close="$emit('close')" @select="$emit('selectItem')">
+  <MobileMenuLink :link="item" :count="count" size="lg" @close="$emit('close')" @select="$emit('selectItem')">
     {{ item.title }}
   </MobileMenuLink>
 </template>

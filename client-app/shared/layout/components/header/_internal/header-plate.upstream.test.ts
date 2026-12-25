@@ -56,8 +56,9 @@ const ACCOUNT: ExtendedMenuLinkType = { id: "account", title: "Account menu" };
 
 vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ catalogMenuItems: h.catalogMenuItems, desktopMainMenuItems: h.menuItems }),
-  useWhiteLabeling: () => ({ themeLogoUrl: ref("") }),
 }));
+
+vi.mock("@/shared/layout/components/app-logo/app-logo.vue", () => ({ default: { template: "<span />" } }));
 
 vi.mock("@/shared/account/composables/useUser", async () => {
   const { computed: vueComputed } = await import("vue");
@@ -130,7 +131,6 @@ function mountPlate(root: object = HeaderPlate, props: Record<string, unknown> =
       },
       stubs: {
         VcBadge: VcBadgeStub,
-        VcImage: true,
         VcIcon: true,
         VcButton: true,
         SearchBar: true,

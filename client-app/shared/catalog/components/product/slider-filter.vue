@@ -8,7 +8,7 @@
           :max="facetMax"
           :cols="sliderCols"
           show-tooltip-on-col-hover
-          cols-height="2rem"
+          cols-height="36px"
           update-on-column-click
           @change="handleSliderChange"
         />
@@ -53,7 +53,7 @@
             :cols="sliderCols"
             show-tooltip-on-col-hover
             update-on-column-click
-            cols-height="2rem"
+            cols-height="36px"
             @change="handleSliderChange"
           />
         </div>
@@ -64,9 +64,7 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from "vue";
-import { useI18n } from "vue-i18n";
-import { globals } from "@/core/globals";
-import { useLoyaltyCatalogCurrency } from "@/shared/catalog/composables/useLoyaltyCatalogCurrency";
+import { useFacetLabel } from "@/shared/catalog/composables/useFacetLabel";
 import type { SearchProductFilterRangeValue, SearchProductFilterResult } from "@/core/api/graphql/types.ts";
 import type { FacetItemType } from "@/core/types";
 
@@ -88,22 +86,7 @@ const props = defineProps<IProps>();
 
 const { facet, filter } = toRefs(props);
 
-const { t } = useI18n();
-
-// The facet's numbers come back in whatever currency the search asked for, and a loyalty catalog
-// asks for its own: the heading has to name that one, not the store's, or the caption and the range
-// under it disagree. Same source the pages thread into the queries as `currencyCodeOverride`, read
-// here rather than passed down through the filter list so the two cannot drift apart.
-const loyaltyCurrency = useLoyaltyCatalogCurrency();
-
-/** The store sends the price facet under its field name, "price"; it is headed as the design heads it, "Price (USD)". */
-const label = computed(() => {
-  const currency = loyaltyCurrency.value || globals.currencyCode;
-
-  return facet.value.paramName.toLowerCase() === "price" && currency
-    ? `${t("common.labels.price")} (${currency})`
-    : facet.value.label;
-});
+const label = useFacetLabel(facet);
 
 const facetMin = computed(() => {
   return typeof facet.value.statistics?.min === "number" ? Math.floor(facet.value.statistics.min) : undefined;
@@ -239,27 +222,6 @@ function applyRange(range: [number | null, number | null]) {
 </script>
 
 <style lang="scss">
-// The price slider as the design draws it: a 32px histogram, the track 14 below it so the handles
-// sit clear of the bars, and the two fields as rounded boxes with the figure centred at 14 — a
-// pair of values, not two search boxes — with a quiet dash between them.
-.slider-filter {
-  .noUi-target {
-    @apply mt-3.5;
-  }
-
-  .vc-slider__input .vc-input__container {
-    @apply rounded-lg;
-  }
-
-  .vc-slider__input input {
-    @apply text-center text-sm;
-  }
-
-  .vc-slider__dash {
-    @apply text-neutral-500;
-  }
-}
-
 .slider-filter-dropdown {
   $opened: "";
 

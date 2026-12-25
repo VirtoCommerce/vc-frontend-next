@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { flip, offset, shift, size, useFloating, autoUpdate, arrow } from "@floating-ui/vue";
+import { flip, offset, shift, useFloating, autoUpdate, arrow } from "@floating-ui/vue";
 import { onClickOutside, useEventListener } from "@vueuse/core";
 import { ref, toRefs, computed, watch, inject, nextTick } from "vue";
 import { useComponentId } from "@/ui-kit/composables";
@@ -262,18 +262,6 @@ const {
     flip(flipOptions.value),
     offset(offsetOptions.value),
     shift(shiftOptions.value),
-    // How much room the panel actually has, published for its content to clamp against. Nothing
-    // else can work it out: the height left below a trigger depends on where flip and shift put
-    // the panel, which only Floating UI knows, so a panel guessing it with a `100vh - n` had to
-    // hardcode an assumption about its own trigger and was wrong the moment the header grew.
-    // Written as a property rather than applied here, because what should scroll is the
-    // consumer's decision — the whole panel, or a column inside it.
-    size({
-      padding: 8,
-      apply({ availableHeight, elements }) {
-        elements.floating.style.setProperty("--vc-popover-available-height", `${Math.floor(availableHeight)}px`);
-      },
-    }),
     arrow({ element: floatingArrow }),
   ],
   whileElementsMounted(...args) {
@@ -432,89 +420,12 @@ watch(opened, (value: boolean) => {
 
 <style lang="scss">
 .vc-popover {
-  $popper: "";
-  $shadow: "";
-  $positioned: "";
-
-  @apply max-w-full;
-
-  &__trigger {
-    @apply max-w-full size-full;
-  }
-
-  &__popper {
-    $popper: &;
-
-    @apply absolute top-0 w-5 h-2.5 p-1 overflow-hidden;
-  }
-
   &__body {
     // For teleportation cases, variables are declared in &__body
     --props-bg-color: v-bind(_bgColor);
     --props-radius: v-bind(_radius);
-    --bg-color: var(--props-bg-color, var(--vc-popover-bg-color, transparent));
-    --radius: var(--props-radius, var(--vc-popover-radius, var(--vc-radius, 0.5rem)));
-    --arrow-color: var(--props-bg-color, var(--vc-popover-bg-color, var(--color-additional-50)));
-    --padding: var(--vc-popover-padding, 0px);
-    --border-width: var(--vc-popover-border-width, 0px);
-    --border-color: var(--vc-popover-border-color, var(--color-neutral-200));
-
-    // Radius only shapes the focus ring a dialog panel gets when it takes focus: the body itself
-    // paints nothing, the card is drawn by &__content.
-    @apply max-w-[100vw] rounded-[--radius];
-
-    &:has(#{$popper}) {
-      @apply pt-2.5;
-    }
-
-    &--shadow {
-      $shadow: &;
-    }
-
-    &--positioned {
-      $positioned: &;
-    }
-  }
-
-  &__arrow {
-    @apply w-3 h-3 rotate-45 bg-[--arrow-color];
-
-    #{$shadow} & {
-      box-shadow: var(--vc-popover-arrow-shadow, theme("boxShadow.md"));
-    }
-  }
-
-  &__content {
-    // Held back until Floating UI has a position — see `positioned` in the script — and then it
-    // grows out of the edge facing the trigger instead of being switched on in place. The panel
-    // itself carries the offsets, so the transform here is free to be used for motion.
-    // The origin arrives as an inline custom property on the body: v-bind() would land on the
-    // component's root, which a teleported panel is not.
-    @apply rounded-[--radius] border-[length:--border-width] border-[--border-color] bg-[--bg-color] p-[--padding] opacity-0;
-
-    --duration: var(--vc-popover-enter-duration, 0.14s);
-
-    transform: translateY(-0.25rem) scale(0.97);
-    transform-origin: var(--vc-popover-origin, center top);
-    transition:
-      opacity var(--duration) ease,
-      transform var(--duration) cubic-bezier(0.2, 0.8, 0.2, 1);
-
-    #{$positioned} & {
-      @apply opacity-100;
-
-      transform: none;
-    }
-
-    #{$shadow} & {
-      box-shadow: var(--vc-popover-shadow, theme("boxShadow.lg"));
-    }
-
-    // The distance is what the motion is for; without it the panel just fades.
-    @media (prefers-reduced-motion: reduce) {
-      transform: none;
-      transition: opacity var(--duration) ease;
-    }
   }
 }
 </style>
+
+<style lang="scss" src="./vc-popover.scss"></style>

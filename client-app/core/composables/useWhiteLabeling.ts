@@ -4,8 +4,6 @@ import { getGetWhiteLabelingSettings } from "@/core/api/graphql/whiteLabeling/qu
 import { WHITE_LABELING_FETCHED_SETTINGS_EVENT } from "@/core/constants/modules-events";
 import { useThemeSnapshot } from "@/core/theme-snapshot/useThemeSnapshot";
 import { Logger, convertToExtendedMenuLink } from "@/core/utilities";
-import { isDarkColor } from "@/core/utilities/color";
-import { useDarkMode } from "./useDarkMode";
 import { useThemeContext } from "./useThemeContext";
 import type { WhiteLabelingSettingsType } from "@/core/api/graphql/types";
 
@@ -32,41 +30,38 @@ function setWhiteLabelingSettings(payload?: WhiteLabelingSettingsType) {
   }
 }
 
-function pickBrandField(
-  whiteLabelingValue: string | null | undefined,
-  themeValue: string | undefined,
-  fallback: string | undefined,
-): string | undefined {
-  if (whiteLabelingValue) {
-    return whiteLabelingValue;
-  }
-
-  if (themeValue) {
-    return themeValue;
-  }
-
-  return whiteLabelingValue ?? fallback;
+interface ILogoPair {
+  logoUrl?: string;
+  /** None when the source has no logo of its own for dark backgrounds: the light logo shows there too. */
+  darkLogoUrl?: string;
 }
 
-/** Follows the light logo's source, so a light logo never pairs with the dark logo of another source. */
-function pickDarkLogo(): string | undefined {
+/**
+ * Both logos come from one source, the first with a light logo: white labeling, then the Site Builder theme's brand,
+ * then the theme settings. An empty URL counts as none. White labeling fills each field from the organization or
+ * from the store, so its logo for dark backgrounds pairs only with a light logo of the same owner.
+ */
+function pickLogoPair(): ILogoPair {
   const settings = whiteLabelingSettings.value;
 
   if (settings?.logoUrl) {
-    // The secondary logo merged with an organization's logo may be the store's: nothing tells whose it is.
-    return settings.isOrganizationLogoUploaded ? undefined : settings.secondaryLogoUrl || undefined;
+    const isSameOwner = !!settings.isOrganizationLogoUploaded === !!settings.isOrganizationSecondaryLogoUploaded;
+
+    return { logoUrl: settings.logoUrl, darkLogoUrl: isSameOwner ? settings.secondaryLogoUrl || undefined : undefined };
   }
 
-  if (theme.value?.brand.logoUrl) {
-    return theme.value.brand.secondaryLogoUrl || undefined;
+  const brand = theme.value?.brand;
+
+  if (brand?.logoUrl) {
+    return { logoUrl: brand.logoUrl, darkLogoUrl: brand.secondaryLogoUrl || undefined };
   }
 
-  return themeContext.value?.settings?.logo_inverted_image;
+  const themeSettings = themeContext.value?.settings;
+
+  return { logoUrl: themeSettings?.logo_image, darkLogoUrl: themeSettings?.logo_inverted_image || undefined };
 }
 
 function _useWhiteLabeling() {
-  const { isDark } = useDarkMode();
-
   async function fetchWhiteLabelingSettings(): Promise<void> {
     if (!moduleEnabled.value) {
       return;
@@ -81,49 +76,14 @@ function _useWhiteLabeling() {
     }
   }
 
-  const logoUrl = computed(() =>
-    pickBrandField(
-      whiteLabelingSettings.value?.logoUrl,
-      theme.value?.brand.logoUrl,
-      themeContext.value?.settings?.logo_image,
-    ),
-  );
-  const darkLogoUrl = computed(pickDarkLogo);
-  const secondaryLogoUrl = computed(
-    () => whiteLabelingSettings.value?.secondaryLogoUrl ?? themeContext.value?.settings?.logo_inverted_image,
-  );
-
-  const invertedLogoUrl = computed(() => darkLogoUrl.value ?? secondaryLogoUrl.value ?? logoUrl.value);
-
-  // In light mode the footer takes the palette's footer colour, which `_colors.scss` falls back to secondary-900 for.
-  const isLightFooterDark = computed(() => {
-    const preset = themeContext.value?.preset;
-
-    return !!isDarkColor(preset?.color_footer_top_bg ?? preset?.color_secondary_900);
-  });
+  const logoPair = computed(pickLogoPair);
 
   return {
-    logoUrl,
-    secondaryLogoUrl,
-    darkLogoUrl,
-    /**
-     * The one logo for the current colour mode, for the header, which takes the page's colour: the light logo, or in
-     * dark mode an inverted one — the dark logo of the light logo's source, else white-labeling's secondary logo,
-     * else the store's inverted logo.
-     */
-    themeLogoUrl: computed(() => (isDark.value ? invertedLogoUrl.value : logoUrl.value)),
-    /**
-     * The footer's logo: in dark mode the header's; on a footer a palette makes dark in light mode, the dark logo of
-     * the light logo's source, else the light logo itself, so an organization's or a theme's logo is never swapped
-     * for the store's.
-     */
-    footerLogoUrl: computed(() => {
-      if (isDark.value) {
-        return invertedLogoUrl.value;
-      }
-
-      return isLightFooterDark.value ? darkLogoUrl.value || logoUrl.value : logoUrl.value;
-    }),
+    logoUrl: computed(() => logoPair.value.logoUrl),
+    secondaryLogoUrl: computed(
+      () => whiteLabelingSettings.value?.secondaryLogoUrl || themeContext.value?.settings?.logo_inverted_image,
+    ),
+    darkLogoUrl: computed(() => logoPair.value.darkLogoUrl),
     footerLinks: computed(() =>
       whiteLabelingSettings.value?.footerLinks?.map((item) => convertToExtendedMenuLink(item)),
     ),

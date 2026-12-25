@@ -10,7 +10,6 @@
     size="lg"
     :title="model.title || $t('shared.catalog.product_details.variations.title')"
     prepend-icon="cube"
-    icon-shape
     v-track-item="variations"
     data-vc-track="product-list"
     data-list-id="variations"
@@ -78,8 +77,10 @@
 
     <VcEmptyView
       v-if="variations?.length === 0 && !fetchingVariations"
-      :text="$t('shared.catalog.product_details.variations.no_results')"
-      icon="outline-stock"
+      variant="search"
+      size="md"
+      :text="$t('shared.catalog.product_details.variations.empty_states.no_results.title')"
+      :description="$t('shared.catalog.product_details.variations.empty_states.no_results.description')"
     />
 
     <template v-else>

@@ -3,12 +3,7 @@
     <div ref="plate" class="header-plate__surface">
       <nav class="header-plate__row" :aria-label="$t('shared.layout.header.bottom_header.main_menu')">
         <router-link class="header-plate__brand" :to="$context.settings.default_return_url ?? '/'" :style="logoStyle">
-          <VcImage
-            :src="themeLogoUrl"
-            :alt="$context.storeName"
-            :class="['header-plate__logo', { 'header-plate__logo--sized': logoWidth }]"
-            lazy
-          />
+          <AppLogo :class="['header-plate__logo', { 'header-plate__logo--sized': logoWidth }]" />
         </router-link>
 
         <a
@@ -71,7 +66,7 @@
 import { onClickOutside, syncRefs, useElementBounding, useScrollLock } from "@vueuse/core";
 import { computed, nextTick, onDeactivated, ref, shallowRef, toValue, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useNavigations, useWhiteLabeling } from "@/core/composables";
+import { useNavigations } from "@/core/composables";
 import { useUser } from "@/shared/account/composables/useUser";
 import { usePreferencesMenu } from "@/shared/layout/composables/usePreferencesMenu";
 import { useStuckPlate } from "@/shared/layout/composables/useStuckPlate";
@@ -83,6 +78,7 @@ import MegaMenu from "./mega-menu.vue";
 import SearchBar from "./search-bar/search-bar.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 import type { StyleValue } from "vue";
+import AppLogo from "@/shared/layout/components/app-logo/app-logo.vue";
 
 interface IProps {
   isCatalogButtonShown?: boolean;
@@ -93,7 +89,6 @@ defineProps<IProps>();
 
 const router = useRouter();
 const route = useRoute();
-const { themeLogoUrl } = useWhiteLabeling();
 const { logoWidth, logoStyle, iconsMenuLinks, siteHeader } = useThemeChrome();
 const { catalogMenuItems, desktopMainMenuItems } = useNavigations();
 const { isMultiOrganization } = useUser();
@@ -253,6 +248,9 @@ defineExpose({ pinnedHeight });
   }
 
   &__surface {
+    // The colour painted under the logo, for AppLogo.
+    --app-logo-bg-color: var(--glass);
+
     // No overflow clipping here: the dropdowns (search suggestions, preferences, account
     // menu) render inside the plate and would be cut off. The collapsing mega row does its
     // own clipping, and every child is transparent, so the rounded corners need none.

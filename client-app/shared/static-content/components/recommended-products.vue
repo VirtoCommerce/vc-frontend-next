@@ -3,7 +3,6 @@
     v-if="recommendedProducts?.length"
     :title="title"
     prepend-icon="cube"
-    icon-shape
     size="lg"
     v-track-item="recommendedProducts"
     data-vc-track="product-list"

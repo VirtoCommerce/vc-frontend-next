@@ -1,9 +1,9 @@
 <template>
   <VcTabSwitchGroup :model-value="viewMode" class="view-mode" :aria-label="$t('shared.catalog.view_mode.aria_label')">
     <VcTabSwitch
-      size="sm"
       value="grid"
       icon="grid"
+      size="sm"
       :label="$t('shared.catalog.view_mode.grid_label')"
       :aria-label="$t('common.accessibility.switch_to_grid_view')"
       data-test-id="grid-view-tab"
@@ -15,9 +15,9 @@
     </VcTabSwitch>
 
     <VcTabSwitch
-      size="sm"
       value="list"
       icon="list"
+      size="sm"
       :label="$t('shared.catalog.view_mode.list_label')"
       :aria-label="$t('common.accessibility.switch_to_list_view')"
       data-test-id="list-view-tab"

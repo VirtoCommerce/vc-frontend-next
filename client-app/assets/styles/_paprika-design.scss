@@ -1,0 +1,107 @@
+// Paprika's overrides of what the soft design styles itself. main.scss loads this file inside @layer vc.preset, the
+// only named layer above vc.design. Rules for what soft leaves alone stay in _paprika-components.scss.
+
+// Dark: soft paints a photo's plate in the panel colour. Packshots are shot on white, so every slot
+// outside the catalog card keeps the white plate; the catalog card draws its own.
+html.dark .vc-product-card:not(.product-card) .vc-product-image {
+  background-color: var(--vc-product-image-bg);
+}
+
+// Every stepper takes the 28px buttons soft gives the catalog card's only.
+.vc-quantity-stepper__decrement,
+.vc-quantity-stepper__increment {
+  --size: theme("spacing.7");
+}
+
+// The catalog card in the grid: flat badges ringed in the plate's colour, and each quick action a frosted circle of its
+// own.
+.product-card--grid {
+  .badges-wrapper {
+    @apply start-2 top-2 bg-transparent p-0;
+
+    &::before,
+    &::after {
+      @apply hidden;
+    }
+
+    // A ring of the plate's colour, so a badge reads over any packshot.
+    .vc-badge {
+      box-shadow: 0 0 0 4px theme("colors.additional.50");
+    }
+  }
+
+  .vc-product-actions {
+    @apply gap-1.5 bg-transparent p-0 shadow-none;
+
+    backdrop-filter: none;
+  }
+
+  .vc-product-actions-button {
+    @apply size-[1.875rem] rounded-full p-0 text-secondary-600;
+
+    background: rgb(from theme("colors.additional.50") r g b / 0.9);
+    backdrop-filter: blur(28px) saturate(180%) brightness(1.08) contrast(1.05);
+    box-shadow:
+      inset 0 0 0 1px rgb(from theme("colors.additional.50") r g b / 0.6),
+      inset 0 1px 1px rgb(from theme("colors.additional.50") r g b / 0.85),
+      inset 0 -1px 2px rgb(from theme("colors.neutral.950") r g b / 0.06);
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      transform 0.12s ease;
+
+    &:hover,
+    &.vc-product-actions-button--active {
+      @apply text-primary-500;
+    }
+
+    &:active {
+      @apply scale-90;
+    }
+  }
+}
+
+// Below md a plate stands on the page's gutter, in line with the header above it.
+@media (width < theme("screens.md")) {
+  .category__heading,
+  .category__listing {
+    margin-inline: 0;
+  }
+}
+
+// One title size from the phone up; it steps up on the widest screens only.
+.category__title {
+  --vc-typography-font-size: 1.875rem;
+
+  @media (width >= theme("screens.4xl")) {
+    --vc-typography-font-size: 2.0625rem;
+  }
+}
+
+// The drawer is one surface: its filters draw no card of their own and stand on its edges.
+.filters-popup-sidebar {
+  .vc-widget {
+    --p-x: 0px;
+    --vc-widget-shadow: none;
+  }
+
+  .facet-filter-widget__search {
+    padding-inline: 0;
+  }
+
+  .facet-filter-widget__container {
+    --vc-menu-item-padding-x: 0px;
+
+    padding-inline: 0;
+  }
+
+  .facet-filter-widget__more {
+    margin-inline: 0;
+  }
+}
+
+// The mobile plate has no address strip above it, so the strip's margin gives way to the page's own step. The frame
+// already leaves its header offset there.
+.mobile-header {
+  margin-block-start: calc(var(--page-stack) - var(--vc-frame-header-offset-top, 0px));
+}

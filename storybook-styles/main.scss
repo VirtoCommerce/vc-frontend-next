@@ -8,9 +8,14 @@
   @include meta.load-css("../client-app/assets/styles/colors");
 }
 
-// The fork's paprika look, loaded as the app's main.scss loads it: component rules in vc.app, tokens unlayered.
+// The fork's paprika look, loaded as the app's main.scss loads it: component rules in vc.app, overrides
+// of soft in vc.preset, tokens unlayered.
 @layer vc.app {
   @include meta.load-css("../client-app/assets/styles/paprika-components");
+}
+
+@layer vc.preset {
+  @include meta.load-css("../client-app/assets/styles/paprika-design");
 }
 
 @include meta.load-css("../client-app/assets/styles/color-mode-switch");

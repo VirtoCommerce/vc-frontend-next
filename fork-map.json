@@ -11,40 +11,11 @@
     },
     {
       "fork": [
-        "client-app/pages/demo-home/demo-home.vue",
-        "client-app/pages/demo-home/hero-section.vue",
-        "client-app/pages/demo-home/categories-section.vue",
-        "client-app/pages/demo-home/popular-section.vue",
-        "client-app/pages/demo-home/brands-section.vue",
-        "client-app/pages/demo-home/suppliers-section.vue",
-        "client-app/pages/demo-home/why-buy-section.vue",
-        "client-app/pages/demo-home/changes-section.vue",
-        "client-app/pages/demo-home/cta-section.vue",
-        "client-app/pages/demo-home/section-link.vue",
-        "client-app/pages/demo-home/use-home-categories.ts"
-      ],
-      "upstream": ["client-app/pages/home.vue"],
-      "note": "the demo home replaces the page wholesale and has no login section; triage every upstream change to home.vue against it"
-    },
-    {
-      "fork": [
-        "client-app/shared/catalog/components/category/category-sort.vue",
-        "client-app/shared/catalog/composables/useCatalogGridColumns.ts",
-        "client-app/shared/catalog/composables/useCatalogGridMotion.ts",
         "client-app/shared/layout/composables/useStuckPlate.ts",
-        "client-app/core/utilities/color-mode-switch/index.ts",
-        "client-app/core/utilities/color/index.ts"
+        "client-app/core/utilities/color-mode-switch/index.ts"
       ],
       "upstream": [],
       "note": "fork-only additions that replace no upstream file"
-    },
-    {
-      "fork": ["client-app/core/composables/useWhiteLabeling.ts"],
-      "upstream": [
-        "client-app/shared/layout/composables/useHeaderLogo.ts",
-        "client-app/shared/layout/composables/useFooterLogo.ts"
-      ],
-      "note": "one logo per colour mode: useWhiteLabeling().themeLogoUrl (the inverted logo in dark mode, always) serves the theme's header, mobile header, minimal and secure headers, and footerLogoUrl (the same in dark mode; on a light footer the light logo) serves app-footer.vue; upstream switches to the dark logo only when a Site Builder theme is applied and gives its dark footer the inverted logo"
     }
   ]
 }

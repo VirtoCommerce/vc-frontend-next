@@ -1,6 +1,5 @@
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
 import AppFooter from "./app-footer.vue";
 import type { ExtendedMenuLinkType } from "@/core/types";
 
@@ -20,8 +19,10 @@ const { chrome, whiteLabelingFooterLinks, storeFooterLinks } = await vi.hoisted(
 
 vi.mock("@/core/composables", () => ({
   useNavigations: () => ({ footerLinks: storeFooterLinks, fetchFooterLinks: vi.fn() }),
-  useWhiteLabeling: () => ({ footerLogoUrl: ref(""), footerLinks: whiteLabelingFooterLinks }),
+  useWhiteLabeling: () => ({ footerLinks: whiteLabelingFooterLinks }),
 }));
+
+vi.mock("@/shared/layout/components/app-logo/app-logo.vue", () => ({ default: { template: "<span />" } }));
 
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({ useThemeChrome: () => chrome }));
 
@@ -48,7 +49,6 @@ function mountFooter() {
   return mount(AppFooter, {
     global: {
       components: { "i18n-t": CreditStub },
-      stubs: { VcImage: true },
       mocks: { $t: (key: string) => key, $context: { storeName: "Store" } },
     },
   });

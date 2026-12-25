@@ -19,10 +19,11 @@
     scroll-padding-top: var(--vc-app-header-height, 0px);
   }
 
-  // Only the overscroll area outside VcFrame (the rubber band); the frame paints its own canvas.
+  // A design with VcFrame paints only the overscroll area outside it (the rubber band); elsewhere pages
+  // without a VcContainer (the home page blocks) sit on the page colour, not on the browser default.
   @media screen {
     body {
-      @apply bg-[var(--vc-frame-bg-color,transparent)];
+      @apply bg-[var(--vc-frame-bg-color,var(--body-bg-color))];
     }
   }
 
@@ -36,6 +37,11 @@
 // The paprika theme's rules for components compete with them by specificity, as before the layers.
 @layer vc.app {
   @include meta.load-css("paprika-components");
+}
+
+// The paprika theme's rules for what the soft design styles itself: they have to beat vc.design.
+@layer vc.preset {
+  @include meta.load-css("paprika-design");
 }
 
 // The paprika theme's tokens load unlayered, like _custom.scss: they beat every layer, as before the

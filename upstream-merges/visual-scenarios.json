@@ -3,7 +3,7 @@
     {
       "id": "home",
       "title": "Home",
-      "why": "Fork's demo-home replaces upstream home.vue (fork-map); main.scss: paprika unlayered over upstream's cascade layers; footer markup (vc-footer.vue conflict)",
+      "why": "Upstream's demo home under paprika; main.scss: paprika unlayered over upstream's cascade layers; footer markup (vc-footer.vue conflict)",
       "steps": [
         {
           "goto": "/"

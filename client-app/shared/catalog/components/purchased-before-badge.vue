@@ -8,7 +8,7 @@
     :square="!showText"
     truncate
   >
-    <VcIcon name="round-check" variant="solid" />
+    <VcIcon name="round-check" :label="showText ? undefined : $t('shared.catalog.purchased_before_badge.title')" />
 
     <span v-if="showText">
       {{ $t("shared.catalog.purchased_before_badge.title") }}

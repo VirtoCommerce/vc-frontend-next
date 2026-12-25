@@ -10,7 +10,7 @@
     </div>
 
     <!-- Credit Cards -->
-    <div v-else-if="skyflowCards?.length" class="flex flex-col gap-3">
+    <div v-else-if="skyflowCards?.length" class="space-y-3 md:space-y-2.5">
       <CreditCard
         v-for="(creditCard, index) in skyflowCards"
         :key="index"
@@ -22,7 +22,12 @@
     </div>
 
     <!-- Empty View -->
-    <VcEmptyView v-else :text="$t('skyflow.saved_credit_cards.no_cards')" icon="credit-card" />
+    <VcEmptyView
+      v-else
+      icon="payment-methods"
+      :text="$t('skyflow.saved_credit_cards.empty_states.no_data.title')"
+      :description="$t('skyflow.saved_credit_cards.empty_states.no_data.description')"
+    />
   </div>
 </template>
 
