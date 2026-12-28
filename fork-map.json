@@ -1,21 +1,9 @@
 {
   "replacements": [
     {
-      "fork": ["client-app/shared/layout/components/header/_internal/header-plate.vue"],
-      "upstream": [
-        "client-app/shared/layout/components/header/_internal/top-header.vue",
-        "client-app/shared/layout/components/header/_internal/bottom-header.vue",
-        "client-app/shared/layout/components/header/_internal/top-header-link.vue"
-      ],
-      "note": "desktop header: one plate with the logo, catalog menu, search and the header menu's items, which bring upstream's preferences, account and organizations menus through the headerMenu extension point; no top strip, so upstream's ship-to selector, Call us and Contacts have no place in it. Temporary: when upstream's own header is one plate like this one, the plate goes and app-header.vue renders upstream's"
-    },
-    {
-      "fork": [
-        "client-app/shared/layout/composables/useStuckPlate.ts",
-        "client-app/core/utilities/color-mode-switch/index.ts"
-      ],
+      "fork": ["client-app/core/utilities/color-mode-switch/index.ts"],
       "upstream": [],
-      "note": "fork-only additions that replace no upstream file"
+      "note": "fork-only addition that replaces no upstream file"
     }
   ]
 }

@@ -1,116 +1,36 @@
-// Paprika's rules for components (VCST-6030). main.scss loads this file inside @layer vc.app, so the
-// rules win over the kit and compete with app components by specificity, as they did before the
-// cascade layers. Tokens stay in _paprika.scss, which loads unlayered.
+// Paprika's rules for the catalog filters and the purchase pages (VCST-6030); every other page has upstream's look.
+// main.scss loads this file inside @layer vc.app, so the rules win over the kit and compete with app components by
+// specificity. Tokens stay in _paprika.scss, which loads unlayered.
 
-// The empty page's illustration is the design's 320 on the desktop, not the kit's 440: at 440 it
-// pushed the sign-up form down to 516 and stood a column away from it.
-@media (width >= theme("screens.lg")) {
-  :root .vc-empty-page {
-    --vc-composite-shape-size: 20rem;
-  }
-}
+// The product page, the cart and the checkout.
+.purchase-page {
+  --vc-button-soft-secondary-text: theme("colors.secondary.600");
+  --vc-button-soft-warning-text: theme("colors.warning.600");
 
-// An lg widget is inset 18px from lg up. A nested widget inherits the token, so it is handed back.
-@media (width >= theme("screens.lg")) {
-  .vc-widget--size--lg {
-    --vc-widget-padding-x: 1.125rem;
-  }
+  // An lg widget is inset 18px from lg up. A nested widget inherits the token, so it is handed back.
+  @media (width >= theme("screens.lg")) {
+    .vc-widget--size--lg {
+      --vc-widget-padding-x: 1.125rem;
+    }
 
-  :where(.vc-widget--size--lg .vc-widget:not(.vc-widget--size--lg)) {
-    --vc-widget-padding-x: initial;
-  }
-}
-
-// The disc behind a widget's icon is a rung lighter than the kit's.
-.vc-widget__prepend-append {
-  --vc-shape-bg-color: theme("colors.secondary.400");
-}
-
-// The label's box is reserved at the checked weight, so a regular-weight label is centred in it
-// rather than left at its start.
-:where(.vc-tab-switch-group .vc-tab-switch__label) {
-  text-align: center;
-}
-
-:where(.vc-typography--variant--base) {
-  --vc-typography-line-height: 1.5;
-
-  @media (width >= theme("screens.4xl")) {
-    --vc-typography-font-size: 1.0625rem;
-    --vc-typography-line-height: 1.625rem;
-  }
-}
-
-// Below md the kit pulls a widget out to 6px off the screen edge. Here every plate stands on the
-// page's gutter, in line with the header above it.
-@media (width < theme("screens.md")) {
-  :where(.vc-container .vc-widget) {
-    margin-inline: 0;
-  }
-}
-
-// A widget's collapse chevron takes the header's ink, not the accent: VcIcon's own colour, which the kit's
-// `text-primary` on the chevron used to lose to by load order.
-:where(.vc-widget__append-icon) {
-  color: var(--color);
-}
-
-// The home page's plates stand on the content column, in line with the header plate.
-.demo-home {
-  --vc-frame-max-width: var(--vc-container-max-width);
-}
-
-// The price filter's fields are a pair of values, not two search boxes.
-.slider-filter {
-  --vc-input-radius: 0.5rem;
-
-  .vc-slider__input input {
-    @apply text-center text-sm;
-  }
-
-  .vc-slider__dash {
-    @apply text-neutral-500;
-  }
-}
-
-// A light passes over the loading card's blocks; still where motion is not wanted.
-.product-skeleton-grid {
-  &__image,
-  &__line,
-  &__bar,
-  &__price,
-  &__button {
-    @apply overflow-hidden;
-
-    &::after {
-      @apply absolute inset-0 motion-safe:animate-[product-skeleton-shimmer_1.2s_infinite];
-
-      content: "";
-      transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    :where(.vc-widget--size--lg .vc-widget:not(.vc-widget--size--lg)) {
+      --vc-widget-padding-x: initial;
     }
   }
 
-  // The image is absolute already.
-  &__line,
-  &__bar,
-  &__price,
-  &__button {
-    @apply relative;
+  // The disc behind a widget's icon is a rung lighter than the kit's.
+  .vc-widget__prepend-append {
+    --vc-shape-bg-color: theme("colors.secondary.400");
+  }
+
+  // The label's box is reserved at the checked weight, so a regular-weight label is centred in it
+  // rather than left at its start.
+  .vc-tab-switch-group .vc-tab-switch__label {
+    text-align: center;
   }
 }
 
-@keyframes product-skeleton-shimmer {
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-// The header's search field is a hole in the glass, not a card on it: the shared row fill and the softer line. The
-// scanner inside it takes the field's fill.
-.search-bar__input {
-  --vc-input-bg-color: var(--glass-row);
-  --vc-input-border-color: theme("colors.neutral.300");
-  --vc-button-surface-neutral-bg: transparent;
-  --vc-button-surface-neutral-border: transparent;
+// A collapse chevron takes the header's ink, not the accent.
+:is(.facet-filter-widget, .slider-filter-widget, .purchase-page) .vc-widget__append-icon {
+  color: var(--color);
 }

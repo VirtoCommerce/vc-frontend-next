@@ -29,13 +29,12 @@ diffed against it element by element — computed styles, positions and visible 
 | One "Categories" in the rail | Two: the category list, and the category facet the store returns under the same name. |
 | "Low stock" wherever the design's product is flagged | "Low stock" at 10 or fewer — the threshold is ours; the design's data has a flag, not a number. |
 
-## PR #2494's — page and shell tokens
+## Page and shell
 
-- On a phone (below 600) the design's page gutter is 12 and a plate's inside 24; ours 24 and 28.
-- The wide mode (from 1680 / 1920): a 1900 column, larger type, plates 40 high inside.
-- The stuck header is 129 tall against the design's 65; the rail's sticky offset follows it.
-- Dark: plate shadows off the neutral ramp where the design's are black; the footer plates have
-  no top sheen.
+The header, the page's width and gutters, the shadows and the dark theme are upstream's `soft` design; they are not
+matched against this design. What the fork keeps of its own look is in `assets/styles/_paprika*.scss`: the catalog
+filters, the grid card, and the product, cart and checkout pages.
+
 - The filters drawer is a floating plate; the design's is full height.
 
 ## ui-kit's — shared components and assets

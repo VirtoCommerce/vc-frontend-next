@@ -18,12 +18,18 @@ vi.mock("@vueuse/core", async (importOriginal) => ({
   useElementBounding: () => ({ top: headerTop, height: headerHeight }),
 }));
 
-vi.mock("@/shared/layout/components/app-logo/app-logo.vue", () => Empty("AppLogo"));
+vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({
+  useHeaderLogo: () => ({ headerLogoUrl: ref("/logo.svg") }),
+}));
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
   useThemeChrome: () => ({ logoWidth: ref(), logoStyle: ref(), siteHeader: ref() }),
 }));
 vi.mock("@/shared/static-content/sections", () => ({ getPreviewSectionAttrs: () => ({}) }));
 vi.mock("../../announcement-bar/announcement-bar.vue", () => Empty("AnnouncementBar"));
+
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: () => ({ getSettingValue: () => undefined }),
+}));
 
 vi.mock("@/shared/cart", () => ({ useShortCart: () => ({ cart: ref() }) }));
 
@@ -37,6 +43,7 @@ vi.mock("@/shared/layout/composables/useSearchBar", () => ({
   useSearchBar: () => ({ searchBarVisible, toggleSearchBar: vi.fn() }),
 }));
 
+vi.mock("@/shared/ship-to-location", () => ({ ShipToSelector: Empty("ShipToSelector").default }));
 // Renders a root, so the classes the header binds on the menu land on an element.
 vi.mock("./mobile-menu/mobile-menu.vue", async () => {
   const { defineComponent, h } = await import("vue");
@@ -55,7 +62,7 @@ const createWrapper = (options: { attachTo?: HTMLElement } = {}) =>
   mount(MobileHeader, {
     ...options,
     global: {
-      stubs: { VcIcon: true, ExtensionPointList: true, "router-link": true },
+      stubs: { VcIcon: true, VcImage: true, ExtensionPointList: true, "router-link": true },
       mocks: { $t: (key: string) => key, $context: { settings: {}, storeName: "Store" } },
     },
   });

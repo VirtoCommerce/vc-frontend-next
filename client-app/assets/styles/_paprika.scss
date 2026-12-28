@@ -1,48 +1,6 @@
-// Paprika theme foundation (VCST-6030): geometry and typography. Colour arrives
-// through the Paprika preset JSON and _colors.scss.
+// Paprika's fonts and the tokens upstream lacks (VCST-6030). Colour arrives through the preset JSON.
 
 :root {
-  // The radius of a surface that sits straight on the canvas: the header plate and the missions
-  // banner. Unprefixed, like the shell's other app-layer vars
-  // (--glass, --header-*, --footer-*): no ui-kit component reads it, and --vc-* is the kit's
-  // own consumable namespace. This file owns the value; each consumer OUTSIDE it repeats the
-  // value as a fallback so a fork that drops the file keeps round plates.
-  --plate-radius: 1.75rem;
-
-  // The rest of the design's page rhythm, read off its own :root. One knob per measure so
-  // the header plate, the footer plates and the gaps between them cannot drift apart:
-  //   stack 26  the one vertical step — above the header, between plates, below them
-  //   gutter 32 the page's side inset
-  --page-stack: 1.625rem;
-  --page-gutter: 2rem;
-
-  // A plate is separated from the canvas by a soft shadow and nothing else — no outline,
-  // which would read as a second contour over the shadow. The sticky header swaps in the
-  // deeper "lift" while it hangs over the page, and the glass pair is the header's own
-  // edge: a light sheen on top, a cool line underneath.
-  --plate-shadow:
-    0 1px 2px rgb(from theme("colors.neutral.950") r g b / 0.05),
-    0 6px 20px rgb(from theme("colors.neutral.950") r g b / 0.06);
-  --plate-shadow-lift:
-    0 2px 4px rgb(from theme("colors.neutral.950") r g b / 0.06),
-    0 18px 44px rgb(from theme("colors.neutral.950") r g b / 0.12);
-  --glass-sheen: rgb(from theme("colors.additional.50") r g b / 0.85);
-  --glass-under: rgb(from theme("colors.accent.800") r g b / 0.06);
-  --glass-shadow: 0 10px 34px rgb(from theme("colors.neutral.950") r g b / 0.1);
-
-  // The controls that ride ON the glass — the search field and the locale pill — share one
-  // fill, weaker than the sheen: they are holes in the plate, not a second plate. One token
-  // because the design names one, and because two copies drift the moment either is retuned.
-  --glass-row: rgb(from theme("colors.additional.50") r g b / 0.6);
-
-  // The pager's numbers are round controls, not a strip: 8 apart, so two circles never meet and read
-  // as one capsule.
-  --vc-pagination-pages-gap: 0.5rem;
-
-  // The design's content column: 1550, up from the kit's 1404 (decision recorded in its
-  // own :root as "+100 on the 1450 reference").
-  --vc-container-max-width: 96.875rem;
-
   // Packshots are shot on white, so every product photo slot sits on white in both themes.
   // Unset in other presets, where the slots stay transparent.
   --vc-product-image-bg: #ffffff;
@@ -57,55 +15,6 @@ html.dark {
   // Dark has no shadow to spend: one dark surface is told from the next by a hairline.
   --vc-widget-border-width: 1px;
   --vc-widget-shadow: none;
-
-  // Dark keeps the same shapes and changes the paint: the shadow deepens, and a warm 1px rim
-  // is what actually separates one dark surface from the next.
-  //
-  // The shadow is plain black, not a neutral step: neutral-50 IS the canvas (#1e1814), so a
-  // shadow drawn in it vanished into the page and took the plate's edge with it. Black is
-  // also safe from the additional-950 flip that turns a shadow into a white halo.
-  --plate-rim: 0 0 0 1px rgb(from theme("colors.neutral.950") r g b / 0.09);
-  --plate-shadow:
-    var(--plate-rim),
-    0 16px 48px -8px rgb(0 0 0 / 0.55),
-    0 0 0 0.5px rgb(0 0 0 / 0.5);
-  --plate-shadow-lift:
-    var(--plate-rim),
-    0 24px 64px -10px rgb(0 0 0 / 0.66),
-    0 0 0 0.5px rgb(0 0 0 / 0.5);
-  // The header's colour is the canvas's in this preset, so its glass takes the surface step.
-  --header-plate-glass: theme("colors.neutral.100");
-
-  // The dark sheen is a LIGHT warm tint, so it comes off the other end of the same scale.
-  --glass-sheen: rgb(from theme("colors.neutral.950") r g b / 0.12);
-  // Same flip for the row fill, and the same ratio to the sheen the light pair has.
-  --glass-row: rgb(from theme("colors.neutral.950") r g b / 0.06);
-  --glass-under: rgb(0 0 0 / 0.35);
-  --glass-shadow: var(--plate-shadow);
-}
-
-// The design steps the plate down a rung below its 900px breakpoint — radius 28 -> 22. lg
-// (1024) is the nearest one this project has, and radius and gutter step together.
-@media (width < theme("screens.lg")) {
-  :root {
-    --plate-radius: 1.375rem;
-    --page-gutter: 1.5rem;
-  }
-}
-
-@media (width >= theme("screens.4xl")) {
-  :root {
-    --vc-container-max-width: 118.75rem;
-  }
-}
-
-// The phone rung: gutter and step halve (24 -> 12, 26 -> 13). The design draws this below 600; sm is
-// the nearest rung here, the same snap the block above makes from its 900 to lg.
-@media (width < theme("screens.sm")) {
-  :root {
-    --page-gutter: 0.75rem;
-    --page-stack: 0.8125rem;
-  }
 }
 
 // preflight.scss applies the base and heading font roles on the same selectors from @layer base;

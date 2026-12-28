@@ -115,7 +115,7 @@ onMounted(loadData);
 <style lang="scss">
 .missions {
   &__description {
-    @apply mt-3 text-neutral-700;
+    @apply text-neutral-700;
   }
 
   &__banners {

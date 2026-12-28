@@ -14,7 +14,15 @@ vi.mock("vue-i18n", () => ({
   }),
 }));
 
-vi.mock("@/shared/layout/components/app-logo/app-logo.vue", () => ({ default: { template: "<span />" } }));
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: () => ({ getSettingValue: () => undefined }),
+}));
+
+vi.mock("@/shared/ship-to-location", () => ({ ShipToSelector: { template: "<span />" } }));
+
+vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({
+  useHeaderLogo: () => ({ headerLogoUrl: ref("/logo.svg") }),
+}));
 
 vi.mock("@/shared/cart", () => ({ useShortCart: () => ({ cart: ref({ itemsQuantity: mocks.itemsQuantity }) }) }));
 
@@ -63,6 +71,7 @@ async function mountHeader(itemsQuantity: number, root: object = MobileHeader) {
       mocks: { $t: (key: string) => key, $context: { settings: {}, storeName: "Store" } },
       stubs: {
         VcIcon: true,
+        VcImage: true,
         VcBadge,
         ExtensionPointList: true,
         MobileMenu: true,

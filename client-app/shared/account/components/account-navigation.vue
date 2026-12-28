@@ -27,21 +27,10 @@ const { sections } = useAccountMenuSections();
 
 <style lang="scss">
 .account-navigation {
-  // A nav hover is a neutral tint, so the secondary fill is left to say "you are here" and
-  // nothing else. Dark brightens instead: see dark/shared/account/account-navigation.
-  --vc-menu-item-hover-bg-color: theme("colors.neutral.100");
-
-  // The catalog's facet card: a 16 corner, and rows that spend the last 10 of its 20 inset themselves,
-  // so the current item's plate reaches within 10 of the card's edge while its label still sits on the
-  // heading's vertical.
-  --vc-widget-radius: 1rem;
-  --vc-widget-shadow: var(--plate-shadow, theme("boxShadow.md"));
-  --vc-menu-item-padding-x: 0.625rem;
-
-  @apply space-y-5;
+  @apply space-y-4;
 
   &__container {
-    @apply p-2.5;
+    @apply pt-3 px-4 pb-4;
   }
 }
 </style>

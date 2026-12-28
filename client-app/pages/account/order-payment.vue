@@ -121,7 +121,7 @@
       <VcLayout sidebar-position="right">
         <VcWidget size="lg">
           <!-- region Billing address -->
-          <VcLabel size="xs" class="[--vc-label-color:var(--vc-input-label-color,var(--color-neutral-700))]">
+          <VcLabel>
             {{ $t("pages.account.order_payment.billing_address_label") }}
           </VcLabel>
 
@@ -168,7 +168,6 @@
                   :disabled="loading"
                   class="md:hidden"
                   size="sm"
-                  color="secondary"
                   icon="edit"
                   variant="outline"
                   @click="loading ? null : showEditAddressModal()"
@@ -179,7 +178,7 @@
           <!-- endregion Billing address -->
 
           <!-- region Payment method -->
-          <VcLabel size="xs" class="mt-5 [--vc-label-color:var(--vc-input-label-color,var(--color-neutral-700))]">
+          <VcLabel class="mt-5">
             {{ $t("pages.account.order_payment.payment_method_label") }}
           </VcLabel>
 
@@ -216,7 +215,6 @@
                     :disabled="loading"
                     class="md:hidden"
                     size="sm"
-                    color="secondary"
                     icon="edit"
                     variant="outline"
                     @click="loading ? null : showChangePaymentMethodModal()"

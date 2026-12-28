@@ -234,7 +234,7 @@ async function copyCoupon(text?: string) {
   }
 
   &__code-button {
-    @apply w-full bg-secondary-50 border transition-colors border-dashed border-secondary-400 px-5 py-3 rounded-full flex flex-col;
+    @apply w-full bg-secondary-50 border transition-colors border-dashed border-secondary-400 px-2.5 py-3 rounded flex flex-col;
 
     &:hover {
       @apply bg-secondary-100;

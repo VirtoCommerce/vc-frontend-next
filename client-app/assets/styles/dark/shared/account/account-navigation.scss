@@ -1,6 +1,0 @@
-.account-navigation {
-  // Dark reads by brightening, and neutral-100 is the widget's own surface here — so the
-  // hover moves a step up the neutral ramp and the active row one step up the secondary one.
-  --vc-menu-item-hover-bg-color: theme("colors.neutral.200");
-  --vc-menu-item-active-bg-color: theme("colors.secondary.200");
-}

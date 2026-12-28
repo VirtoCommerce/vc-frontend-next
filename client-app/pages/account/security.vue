@@ -52,7 +52,7 @@
                 v-if="signInMethod.canRenameKey"
                 icon="edit"
                 variant="ghost"
-                color="secondary"
+                color="neutral"
                 size="sm"
                 :aria-label="$t('pages.account.security.rename_key_label', { name: getKeyName(key) })"
                 @click="openRenameModal(signInMethod, key)"

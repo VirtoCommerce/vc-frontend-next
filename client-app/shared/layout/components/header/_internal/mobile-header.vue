@@ -7,6 +7,10 @@
   >
     <AnnouncementBar />
 
+    <div class="mobile-header__top">
+      <ShipToSelector />
+    </div>
+
     <div class="mobile-header__bottom" v-bind="getPreviewSectionAttrs(siteHeader?.id)">
       <!-- region Default slot -->
       <transition :name="isAnimated ? 'slide-fade-top' : ''" mode="out-in">
@@ -31,7 +35,13 @@
             </button>
 
             <router-link :to="$context.settings.default_return_url ?? '/'" :style="logoStyle">
-              <AppLogo class="mobile-header__logo" :class="{ 'mobile-header__logo--sized': !!logoWidth }" />
+              <VcImage
+                :src="headerLogoUrl"
+                :alt="$context.storeName"
+                class="mobile-header__logo"
+                :class="{ 'mobile-header__logo--sized': !!logoWidth }"
+                lazy
+              />
             </router-link>
           </div>
           <!-- endregion Left slot -->
@@ -40,6 +50,15 @@
           <component :is="customSlots.right" v-if="customSlots.right" />
 
           <div v-else class="mobile-header__right">
+            <a
+              v-if="support_phone_number"
+              :aria-label="$t('common.labels.support_phone_number')"
+              class="mobile-header__action"
+              :href="`tel:${support_phone_number}`"
+            >
+              <VcIcon class="mobile-header__icon" name="phone" :size="24" />
+            </a>
+
             <button
               :aria-label="$t('common.labels.toggle_search_bar')"
               type="button"
@@ -93,17 +112,20 @@
 <script setup lang="ts">
 import { syncRefs, useCssVar, useElementBounding, useScrollLock } from "@vueuse/core";
 import { computed, nextTick, onActivated, onDeactivated, ref, useTemplateRef, watch } from "vue";
+import { useModuleSettings } from "@/core/composables/useModuleSettings";
+import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { ROUTES } from "@/router/routes/constants";
 import { useShortCart } from "@/shared/cart";
 import { useNestedMobileHeader } from "@/shared/layout";
 import { useHeaderCountLabel } from "@/shared/layout/composables/useHeaderCountLabel";
+import { useHeaderLogo } from "@/shared/layout/composables/useHeaderLogo";
 import { useSearchBar } from "@/shared/layout/composables/useSearchBar";
 import { useThemeChrome } from "@/shared/layout/composables/useThemeChrome";
+import { ShipToSelector } from "@/shared/ship-to-location";
 import { getPreviewSectionAttrs } from "@/shared/static-content/sections";
 import AnnouncementBar from "../../announcement-bar/announcement-bar.vue";
 import MobileMenu from "./mobile-menu/mobile-menu.vue";
 import MobileSearchBar from "./mobile-search-bar.vue";
-import AppLogo from "@/shared/layout/components/app-logo/app-logo.vue";
 import HeaderBadge from "@/shared/layout/components/header-badge/header-badge.vue";
 
 const mobileMenuVisible = ref(false);
@@ -117,12 +139,16 @@ function closeMobileMenu() {
   void nextTick(() => menuButton.value?.focus());
 }
 
+const { getSettingValue } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
+const support_phone_number = getSettingValue(MODULE_XAPI_KEYS.SUPPORT_PHONE_NUMBER);
+
 const { customSlots, isAnimated } = useNestedMobileHeader();
 const { searchBarVisible, toggleSearchBar } = useSearchBar();
 const { getCountLabel } = useHeaderCountLabel();
 
 const { top, height } = useElementBounding(headerElement);
 const { cart } = useShortCart();
+const { headerLogoUrl } = useHeaderLogo();
 // The theme's logo width is the desktop header's; in the phone's bar the logo shrinks to fit, keeping its proportions.
 const { logoWidth, logoStyle, siteHeader } = useThemeChrome();
 
@@ -175,10 +201,11 @@ syncRefs(isScrollLocked, scrollLock);
     @apply hidden;
   }
 
-  &__bottom {
-    // The colour painted under the logo, for AppLogo: the design's glass, else the header's own.
-    --app-logo-bg-color: var(--app-header-plate-bg-color, var(--header-bottom-bg-color));
+  &__top {
+    @apply relative z-[2] flex h-[2.125rem] items-center border-b bg-[--header-top-bg-color] px-5 py-1 text-xs;
+  }
 
+  &__bottom {
     @apply relative z-[1];
   }
 

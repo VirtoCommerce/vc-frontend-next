@@ -2,7 +2,7 @@
   <VcModal :title="$t('shared.catalog.branches_modal.title')" max-width="60rem" is-mobile-fullscreen dividers>
     <VcCheckboxGroup v-model="selectedBranchesIds">
       <!-- DESKTOP content BEGIN -->
-      <div class="hidden overflow-hidden border sm:flex sm:rounded-[--vc-radius]">
+      <div class="hidden border sm:flex sm:rounded">
         <div
           class="flex shrink-0 grow flex-col transition-all delay-100"
           :class="[selectedBranchesIds.length ? 'w-1/2' : 'w-full']"
@@ -86,7 +86,7 @@
       <!-- DESKTOP content END -->
 
       <!-- MOBILE content BEGIN -->
-      <div class="flex max-h-full grow flex-col rounded-[--vc-radius] border sm:hidden">
+      <div class="flex max-h-full grow flex-col rounded border sm:hidden">
         <div class="flex min-h-11 items-stretch bg-neutral-50 px-6 text-sm">
           <button
             type="button"

@@ -13,7 +13,7 @@
     </VcContainer>
   </template>
 
-  <VcContainer v-else class="relative max-lg:pb-12">
+  <VcContainer v-else class="purchase-page relative max-lg:pb-12">
     <VcLoaderOverlay :visible="isCartLocked" fixed-spinner />
 
     <VcBreadcrumbs v-if="!hideBreadcrumbs" :items="breadcrumbs" class="max-lg:hidden" />

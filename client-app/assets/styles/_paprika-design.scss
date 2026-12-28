@@ -7,9 +7,9 @@ html.dark .vc-product-card:not(.product-card) .vc-product-image {
   background-color: var(--vc-product-image-bg);
 }
 
-// Every stepper takes the 28px buttons soft gives the catalog card's only.
-.vc-quantity-stepper__decrement,
-.vc-quantity-stepper__increment {
+// The purchase pages' steppers, the product page's mobile bar included, take the 28px buttons soft gives the catalog
+// card's only.
+:is(.purchase-page, .floating-bar) :is(.vc-quantity-stepper__decrement, .vc-quantity-stepper__increment) {
   --size: theme("spacing.7");
 }
 
@@ -61,23 +61,6 @@ html.dark .vc-product-card:not(.product-card) .vc-product-image {
   }
 }
 
-// Below md a plate stands on the page's gutter, in line with the header above it.
-@media (width < theme("screens.md")) {
-  .category__heading,
-  .category__listing {
-    margin-inline: 0;
-  }
-}
-
-// One title size from the phone up; it steps up on the widest screens only.
-.category__title {
-  --vc-typography-font-size: 1.875rem;
-
-  @media (width >= theme("screens.4xl")) {
-    --vc-typography-font-size: 2.0625rem;
-  }
-}
-
 // The drawer is one surface: its filters draw no card of their own and stand on its edges.
 .filters-popup-sidebar {
   .vc-widget {
@@ -98,10 +81,4 @@ html.dark .vc-product-card:not(.product-card) .vc-product-image {
   .facet-filter-widget__more {
     margin-inline: 0;
   }
-}
-
-// The mobile plate has no address strip above it, so the strip's margin gives way to the page's own step. The frame
-// already leaves its header offset there.
-.mobile-header {
-  margin-block-start: calc(var(--page-stack) - var(--vc-frame-header-offset-top, 0px));
 }

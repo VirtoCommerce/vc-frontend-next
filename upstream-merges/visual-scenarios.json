@@ -3,7 +3,7 @@
     {
       "id": "home",
       "title": "Home",
-      "why": "Upstream's demo home under paprika; main.scss: paprika unlayered over upstream's cascade layers; footer markup (vc-footer.vue conflict)",
+      "why": "Upstream's demo home under paprika; main.scss: paprika's tokens unlayered over upstream's cascade layers; upstream's header and footer",
       "steps": [
         {
           "goto": "/"
@@ -14,7 +14,7 @@
     {
       "id": "category",
       "title": "Category listing",
-      "why": "Baseline listing under the cascade layers (VCST-6231): product cards, facet plates, VcWidget tokens",
+      "why": "Baseline listing under the cascade layers (VCST-6231): the fork's product cards and open filters",
       "steps": [
         {
           "goto": "/bolts"
@@ -112,7 +112,7 @@
     {
       "id": "dashboard",
       "title": "Account dashboard",
-      "why": "dashboard.vue: upstream's live layout (VCST-6078) with the fork's always-visible h1; dashboard widgets under the fork's VcWidget and title tokens",
+      "why": "Upstream's dashboard and account menu (VCST-6078); the fork adds only the table's flush corners",
       "auth": true,
       "schemes": ["light", "dark"],
       "steps": [
@@ -125,7 +125,7 @@
     {
       "id": "coupons",
       "title": "Coupons",
-      "why": "coupon-item.vue conflict (fork line height + overflow-wrap anywhere, VCST-6158)",
+      "why": "Upstream's coupon item under paprika (VCST-6158)",
       "auth": true,
       "steps": [
         {

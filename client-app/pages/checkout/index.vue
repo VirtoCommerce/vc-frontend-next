@@ -1,5 +1,5 @@
 <template>
-  <VcContainer>
+  <VcContainer class="purchase-page">
     <VcTypography tag="h1" class="mb-5 print:mb-0">
       {{ pageTitle }}
     </VcTypography>

@@ -37,7 +37,7 @@ defineProps<IProps>();
 .missions-banner {
   --accent-color: theme("colors.primary.500");
 
-  @apply flex items-center gap-4 rounded-[--plate-radius,1.75rem] border-s-4 border-[--accent-color] bg-additional-50 p-5;
+  @apply flex items-center gap-4 rounded-[--vc-radius] border-s-4 border-[--accent-color] bg-additional-50 p-5;
 
   box-shadow:
     2px 4px 10px -1px rgb(from theme("colors.additional.950") r g b / 0.08),

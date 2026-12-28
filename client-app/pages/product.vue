@@ -4,7 +4,7 @@
       ref="productComponentAnchor"
       v-track-item="product"
       data-vc-track="product-details"
-      class="print:min-w-[1024px] print:bg-transparent print:px-0 print:[zoom:0.7]"
+      class="purchase-page print:min-w-[1024px] print:bg-transparent print:px-0 print:[zoom:0.7]"
     >
       <FiltersPopupSidebar
         :is-exist-selected-facets="hasSelectedFacets"
@@ -29,7 +29,7 @@
       </VcTypography>
 
       <div
-        class="mt-3 flex flex-wrap items-center gap-1 rounded-[--vc-radius] border border-neutral-100 bg-[--glass-row] px-3.5 py-3 empty:hidden max-sm:justify-between sm:gap-6"
+        class="mt-3 flex flex-wrap items-center gap-1 rounded-[--vc-radius] border border-neutral-100 bg-additional-50/60 px-3.5 py-3 empty:hidden max-sm:justify-between sm:gap-6"
       >
         <VcCopyText
           v-if="!product.hasVariations"

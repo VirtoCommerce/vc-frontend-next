@@ -4747,9 +4747,7 @@ declare const BREAKPOINTS: {
     readonly md: "768px";
     readonly lg: "1024px";
     readonly xl: "1280px";
-    readonly "2xl": "1440px";
-    readonly "3xl": "1600px";
-    readonly "4xl": "1920px";
+    readonly "2xl": "1500px";
 };
 
 declare const DESKTOP_MENU_MODES: {
@@ -7784,7 +7782,7 @@ interface IFileSize {
     unit: FileSizeUnitsType;
   }
 type BrowserTargetType = "_blank" | "_self";
-type BreakpointsType = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
+type BreakpointsType = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 type VcTableItemType = {
     id?: string | number;
     [key: string]: unknown;

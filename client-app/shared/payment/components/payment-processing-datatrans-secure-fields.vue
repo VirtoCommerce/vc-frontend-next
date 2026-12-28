@@ -3,9 +3,7 @@
     <div class="flex flex-col xl:flex-row">
       <div class="xl:w-2/3">
         <div>
-          <VcLabel required size="xs" class="[--vc-label-color:var(--vc-input-label-color,var(--color-neutral-700))]">
-            {{ labels.number }}
-          </VcLabel>
+          <VcLabel required>{{ labels.number }}</VcLabel>
 
           <div
             id="cardNumberPlaceholder"
@@ -51,9 +49,7 @@
           />
 
           <div class="min-w-32 basis-1/4">
-            <VcLabel required size="xs" class="[--vc-label-color:var(--vc-input-label-color,var(--color-neutral-700))]">
-              {{ labels.securityCode }}
-            </VcLabel>
+            <VcLabel required>{{ labels.securityCode }}</VcLabel>
 
             <div
               id="cvvPlaceholder"

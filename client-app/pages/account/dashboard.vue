@@ -1,6 +1,6 @@
 <template>
   <div>
-    <VcTypography tag="h1">
+    <VcTypography tag="h1" class="lg:hidden">
       {{ $t("pages.account.dashboard.title") }}
     </VcTypography>
 
