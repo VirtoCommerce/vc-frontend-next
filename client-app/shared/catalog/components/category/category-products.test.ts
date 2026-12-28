@@ -1,187 +1,308 @@
-import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+import { CATALOG_PAGINATION_MODES } from "@/shared/catalog/constants/catalog";
 import CategoryProducts from "./category-products.vue";
 import type { Product } from "@/core/api/graphql/types";
+import type { Ref } from "vue";
 
-const motion = vi.hoisted(() => {
-  let release: (() => void) | undefined;
+const mocks = vi.hoisted(() => ({
+  // What the listing's styles give its grid, as getComputedStyle reads it.
+  columns: "",
+  resize: undefined as (() => void) | undefined,
+  scrollTop: undefined as Ref<number> | undefined,
+  motion: {
+    keys: undefined as (() => readonly string[]) | undefined,
+    layout: undefined as (() => unknown) | undefined,
+    // The layout the motion still draws, an old one fading out; by default the asked-for one.
+    shown: undefined as string | undefined,
+    setCard: undefined as ((key: string, card: unknown) => void) | undefined,
+  },
+}));
+
+vi.mock("@vueuse/core", async (importOriginal) => {
+  const { ref: vueRef } = await import("vue");
+  mocks.scrollTop = vueRef(0);
 
   return {
-    enter: vi.fn(() => Promise.resolve()),
-    /** Set before a test that needs the change-over to still be running. */
-    holdOpen: false,
-    flip: vi.fn((change: (index: number) => void) => {
-      change(0);
+    ...(await importOriginal<typeof import("@vueuse/core")>()),
+    useResizeObserver: (_target: unknown, callback: () => void) => {
+      mocks.resize = callback;
+    },
+    useWindowScroll: () => ({ y: mocks.scrollTop }),
+  };
+});
 
-      if (motion.holdOpen) {
-        return new Promise<boolean>((resolve) => {
-          release = () => resolve(true);
-        });
-      }
+vi.mock("@/core/composables", async () => {
+  const { ref: vueRef } = await import("vue");
 
-      return Promise.resolve(true);
+  return { useBrowserTarget: () => ({ browserTarget: vueRef("_self") }) };
+});
+
+vi.mock("@/shared/catalog/composables/useCardsMotion", async () => {
+  const { computed } = await import("vue");
+
+  return {
+    useCardsMotion: (keys: () => readonly string[], layout: () => unknown) => {
+      mocks.motion.keys = keys;
+      mocks.motion.layout = layout;
+      mocks.motion.setCard = vi.fn();
+
+      return { setCard: mocks.motion.setCard, layout: computed(() => mocks.motion.shown ?? layout()) };
+    },
+  };
+});
+
+vi.mock("@/shared/catalog/components", async () => {
+  const { defineComponent: define, h: render } = await import("vue");
+
+  return {
+    ProductCard: define({
+      name: "ProductCard",
+      props: ["product", "lazy", "viewMode", "loading", "browserTarget", "cardType"],
+      setup: (props) => () =>
+        render("article", { "data-testid": "card", "data-id": props.product.id, "data-lazy": String(props.lazy) }),
     }),
-    letGo: () => release?.(),
+    ProductSkeletonGrid: define({ setup: () => () => render("div", { "data-testid": "skeleton-grid" }) }),
+    ProductSkeletonList: define({ setup: () => () => render("div", { "data-testid": "skeleton-list" }) }),
   };
 });
 
-const { enter, flip } = motion;
+// The list root, in either view.
+const LIST_SELECTOR = '[data-test-id="products-grid-view"], [data-test-id="products-list-view"]';
 
-vi.mock("@/shared/catalog/composables/useCatalogGridMotion", () => ({
-  useCatalogGridMotion: () => ({ displayedViewMode: ref("grid"), enter: motion.enter, flip: motion.flip }),
-}));
+const PRODUCTS = Array.from({ length: 8 }, (_, index) => ({ id: `product-${index}` }) as Product);
 
-vi.mock("@/core/composables", () => ({
-  useBrowserTarget: () => ({ browserTarget: ref("_self") }),
-}));
+type PropsType = Partial<InstanceType<typeof CategoryProducts>["$props"]>;
 
-vi.mock("@/shared/catalog/components", () => {
-  const stub = (name: string) => defineComponent({ name, setup: () => () => h("div", { class: name }) });
-
-  return {
-    ProductCard: stub("product-card"),
-    ProductSkeletonGrid: stub("product-skeleton"),
-    ProductSkeletonList: stub("product-skeleton"),
-  };
-});
-
-function makeProducts(count: number, prefix: string): Product[] {
-  return Array.from({ length: count }, (_, index) => ({ id: `${prefix}-${index}` }) as Product);
-}
-
-const OLD = makeProducts(3, "old");
-const SORTED = makeProducts(3, "sorted");
-const FILTERED = makeProducts(2, "filtered");
-
-function mountGrid() {
+function mountProducts(props: PropsType = {}) {
   const wrapper = mount(CategoryProducts, {
     props: {
-      fetchingMoreProducts: false,
+      products: PRODUCTS,
       fetchingProducts: false,
+      fetchingMoreProducts: false,
       hasActiveFilters: false,
       pagesCount: 1,
       pageHistory: [1],
       pageNumber: 1,
-      products: OLD,
-      savedViewMode: "grid" as const,
-      sortToken: 0,
+      savedViewMode: "grid",
+      ...props,
     },
     global: {
-      stubs: { VcButton: true, VcInfinityScrollLoader: true },
+      stubs: { VcButton: true, VcEmptyView: true, VcInfinityScrollLoader: true, VcScrollTopButton: true },
       mocks: { $t: (key: string) => key },
     },
   });
 
-  // Mounting a grid that is not fetching runs the entry wave; the counts below are about what the
-  // props that follow cause, not that.
-  enter.mockClear();
-  flip.mockClear();
-
-  return wrapper;
+  return { wrapper };
 }
 
-type GridType = ReturnType<typeof mountGrid>;
-
-const cards = (wrapper: GridType) => wrapper.findAll(".product-card").length;
-const skeletons = (wrapper: GridType) => wrapper.findAll(".product-skeleton").length;
-
-/** The store empties the list as each search goes out; that emptying is what the hold reads. */
-async function startFetch(wrapper: GridType) {
-  await wrapper.setProps({ fetchingProducts: true, products: [] });
+function cards(wrapper: ReturnType<typeof mountProducts>["wrapper"]) {
+  return wrapper.findAll('[data-testid="card"]');
 }
 
-async function answerWith(wrapper: GridType, products: Product[]) {
-  await wrapper.setProps({ products });
-  await flushAll();
-  await wrapper.setProps({ fetchingProducts: false });
-  await flushAll();
+// The grid loads the photos of its first two rows at once: twice the column count it read from its styles.
+function eagerCardsCount(wrapper: ReturnType<typeof mountProducts>["wrapper"]) {
+  return cards(wrapper).filter((card) => card.attributes("data-lazy") === "false").length;
 }
 
-async function flushAll() {
-  for (let i = 0; i < 6; i += 1) {
-    await nextTick();
-    await Promise.resolve();
-  }
+enableAutoUnmount(afterEach);
+
+// jsdom has no media queries: the list's lazy count and the scroll-to-top button ask the window's width.
+function stubWindowWidth(isPhone: boolean): void {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: isPhone && query.startsWith("(max-width"),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
 }
 
-describe("CategoryProducts sorting hold", () => {
-  it("keeps the cards on screen while the sorting it was armed for is searched", async () => {
-    const wrapper = mountGrid();
+beforeEach(() => {
+  mocks.columns = "";
+  mocks.scrollTop!.value = 0;
+  mocks.motion.shown = undefined;
+  stubWindowWidth(false);
+  vi.stubGlobal("getComputedStyle", (el: Element) => ({
+    getPropertyValue: (name: string) =>
+      el.matches(LIST_SELECTOR) && name === "--category-products-columns" ? mocks.columns : "",
+  }));
+});
 
-    await wrapper.setProps({ sortToken: 1 });
-    await startFetch(wrapper);
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
-    expect(cards(wrapper)).toBe(3);
-    expect(skeletons(wrapper)).toBe(0);
+describe("CategoryProducts", () => {
+  describe("while products load", () => {
+    it("keeps the cards a new query replaces and marks the list busy", () => {
+      const { wrapper } = mountProducts({ fetchingProducts: true });
 
-    await answerWith(wrapper, SORTED);
+      expect(cards(wrapper)).toHaveLength(PRODUCTS.length);
+      expect(wrapper.find('[data-testid="skeleton-grid"]').exists()).toBe(false);
+      expect(wrapper.get('[data-test-id="products-grid-view"]').attributes("aria-busy")).toBe("true");
+    });
 
-    expect(flip).toHaveBeenCalledTimes(1);
+    it("stands skeletons in for cards while there are none yet", () => {
+      const { wrapper } = mountProducts({ products: [], fetchingProducts: true, itemsPerPage: 4 });
+
+      expect(wrapper.findAll('[data-testid="skeleton-grid"]')).toHaveLength(4);
+      expect(cards(wrapper)).toHaveLength(0);
+    });
+
+    it("lets a list that is not loading be read", () => {
+      const { wrapper } = mountProducts();
+
+      expect(wrapper.get('[data-test-id="products-grid-view"]').attributes("aria-busy")).toBe("false");
+    });
+
+    // The kept cards and page count answer the old query: a page of the new one would be added to them.
+    it.each([
+      { fetchingProducts: true, isDisabled: true },
+      { fetchingProducts: false, isDisabled: false },
+    ])("loading $fetchingProducts: page buttons disabled $isDisabled", ({ fetchingProducts, isDisabled }) => {
+      const { wrapper } = mountProducts({
+        fetchingProducts,
+        mode: CATALOG_PAGINATION_MODES.loadMore,
+        pagesCount: 3,
+        pageHistory: [2],
+        pageNumber: 2,
+      });
+      const buttons = wrapper.findAllComponents({ name: "VcButton" });
+
+      expect(buttons).toHaveLength(2);
+      expect(buttons.map((button) => button.attributes("disabled"))).toEqual([String(isDisabled), String(isDisabled)]);
+    });
   });
 
-  it("lets the cards go when a filter is asked before the sorting has answered", async () => {
-    const wrapper = mountGrid();
+  describe("list heading", () => {
+    it("heads the list view's columns for the eye only", () => {
+      const { wrapper } = mountProducts({ savedViewMode: "list" });
+      const head = wrapper.get('[data-test-id="products-list-head"]');
 
-    await wrapper.setProps({ sortToken: 1 });
-    await startFetch(wrapper);
+      expect(head.attributes("aria-hidden")).toBe("true");
+      expect(head.findAll('[data-test-id="products-list-head-label"]').map((label) => label.text())).toEqual([
+        "common.labels.product",
+        "shared.catalog.product_list.availability",
+        "shared.catalog.product_list.unit_price",
+        "common.buttons.add_to_cart",
+      ]);
+    });
 
-    // The filter's own search goes out while the sorting's is still in flight: the store empties
-    // the list a second time, and the cards being held answer a question the reader has left.
-    await startFetch(wrapper);
+    it("leaves the grid view without one", () => {
+      const { wrapper } = mountProducts();
 
-    expect(cards(wrapper)).toBe(0);
-    expect(skeletons(wrapper)).toBeGreaterThan(0);
-
-    await answerWith(wrapper, FILTERED);
-
-    expect(flip).not.toHaveBeenCalled();
-    expect(cards(wrapper)).toBe(2);
-    expect(enter).toHaveBeenCalledTimes(1);
+      expect(wrapper.find('[data-test-id="products-list-head"]').exists()).toBe(false);
+    });
   });
 
-  it("lets the cards go even when they are still turning over to the sorting before last", async () => {
-    motion.holdOpen = true;
+  describe("grid columns", () => {
+    it("reads the new count when the listing's width changes", async () => {
+      mocks.columns = "3";
+      const { wrapper } = mountProducts();
 
-    try {
-      const wrapper = mountGrid();
+      mocks.columns = "2";
+      mocks.resize!();
+      await nextTick();
 
-      await wrapper.setProps({ sortToken: 1 });
-      await startFetch(wrapper);
-      await answerWith(wrapper, SORTED);
+      expect(eagerCardsCount(wrapper)).toBe(4);
+    });
 
-      // The wave is still running, so `changingOver` is still set when the next sorting is pressed.
-      await wrapper.setProps({ sortToken: 2 });
-      await startFetch(wrapper);
+    it("reads the count again when the view or the column settings change", async () => {
+      mocks.columns = "1";
+      const { wrapper } = mountProducts({ savedViewMode: "list", columnsAmountTablet: "3" });
 
-      expect(skeletons(wrapper)).toBe(0);
+      mocks.columns = "3";
+      await wrapper.setProps({ savedViewMode: "grid" });
+      await nextTick();
+      expect(eagerCardsCount(wrapper)).toBe(6);
 
-      await startFetch(wrapper);
+      mocks.columns = "2";
+      await wrapper.setProps({ columnsAmountTablet: "2" });
+      await nextTick();
+      expect(eagerCardsCount(wrapper)).toBe(4);
+    });
 
-      expect(cards(wrapper)).toBe(0);
-      expect(skeletons(wrapper)).toBeGreaterThan(0);
-    } finally {
-      motion.letGo();
-      motion.holdOpen = false;
-    }
+    it("keeps the last count while the styles give none", async () => {
+      mocks.columns = "3";
+      const { wrapper } = mountProducts();
+
+      mocks.columns = "";
+      mocks.resize!();
+      await nextTick();
+
+      expect(eagerCardsCount(wrapper)).toBe(6);
+    });
+
+    it("loads the photos of the grid's first two rows at once and the rest as they near the screen", async () => {
+      mocks.columns = "3";
+
+      const { wrapper } = mountProducts();
+      await nextTick();
+
+      expect(cards(wrapper).map((card) => card.attributes("data-lazy"))).toEqual([
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "false",
+        "true",
+        "true",
+      ]);
+    });
   });
 
-  it("arms the hold again for a sorting pressed after the cards were let go", async () => {
-    const wrapper = mountGrid();
+  describe("motion", () => {
+    it("moves the cards by their products and the view they are laid out in", () => {
+      const { wrapper } = mountProducts({ savedViewMode: "list" });
 
-    await wrapper.setProps({ sortToken: 1 });
-    await startFetch(wrapper);
-    await startFetch(wrapper);
-    await answerWith(wrapper, FILTERED);
+      expect(mocks.motion.keys!()).toEqual(PRODUCTS.map(({ id }) => id));
+      expect(mocks.motion.layout!()).toBe("list");
+      expect(mocks.motion.setCard).toHaveBeenCalledWith("product-0", expect.anything());
+      expect(cards(wrapper)).toHaveLength(PRODUCTS.length);
+    });
 
-    await wrapper.setProps({ sortToken: 2 });
-    await startFetch(wrapper);
+    it("draws the cards in the view the motion shows while the old one fades out", () => {
+      mocks.motion.shown = "grid";
+      const { wrapper } = mountProducts({ savedViewMode: "list" });
 
-    expect(cards(wrapper)).toBe(2);
-    expect(skeletons(wrapper)).toBe(0);
+      expect(wrapper.find('[data-test-id="products-grid-view"]').exists()).toBe(true);
+      expect(wrapper.find('[data-test-id="products-list-head"]').exists()).toBe(false);
+    });
+  });
 
-    await answerWith(wrapper, SORTED);
+  describe("scroll-to-top button", () => {
+    it.each([
+      { isPhone: true, scrollTop: 401, isShown: true },
+      { isPhone: true, scrollTop: 400, isShown: false },
+      { isPhone: false, scrollTop: 2000, isShown: false },
+    ])("phone $isPhone, scrolled by $scrollTop: shown $isShown", async ({ isPhone, scrollTop, isShown }) => {
+      stubWindowWidth(isPhone);
+      const { wrapper } = mountProducts();
 
-    expect(flip).toHaveBeenCalledTimes(1);
+      mocks.scrollTop!.value = scrollTop;
+      await nextTick();
+
+      expect(wrapper.findComponent({ name: "VcScrollTopButton" }).exists()).toBe(isShown);
+    });
+
+    it("leaves the listing unrendered while the page scrolls on past the offset", async () => {
+      stubWindowWidth(true);
+      const { wrapper } = mountProducts();
+      mocks.scrollTop!.value = 500;
+      await nextTick();
+      vi.mocked(mocks.motion.setCard!).mockClear();
+
+      mocks.scrollTop!.value = 900;
+      await nextTick();
+
+      // Each render of the listing sets its cards' refs again.
+      expect(mocks.motion.setCard).not.toHaveBeenCalled();
+      expect(wrapper.findComponent({ name: "VcScrollTopButton" }).exists()).toBe(true);
+    });
   });
 });

@@ -1,5 +1,5 @@
 <template>
-  <div class="border-t border-neutral-200 px-5 py-4 first:border-t-transparent sm:px-4 sm:pb-2.5 sm:pt-3">
+  <div class="border-t px-5 py-4 first:border-t-transparent sm:px-4 sm:pb-1.5 sm:pt-3">
     <div class="flex grow items-start">
       <slot></slot>
 

@@ -19,14 +19,8 @@ const meta: Meta<typeof VcWidget> = {
           "| `--vc-widget-border-color` | neutral-200 |",
           "| `--vc-widget-divide-color` | the border colour |",
           "| `--vc-widget-bg-color` | additional-50 |",
-          "| `--vc-widget-shadow` | the `shadow-md` parts |",
+          "| `--vc-widget-shadow` | the `shadow-md` parts; none in dark mode |",
           "| `--vc-widget-padding-x` | md and lg only: md 1rem, 1.5rem from `sm` · lg 1rem, 1.75rem from `lg`; xs, sm keep 1rem |",
-          "| `--vc-widget-padding-top`, `--vc-widget-padding-bottom` | the same step as `--vc-widget-padding-x` |",
-          "| `--vc-widget-header-min-height` | xs 2.375rem · sm 2.875rem · md 3.125rem · lg 4.375rem |",
-          "| `--vc-widget-header-padding-y`, `--vc-widget-header-padding-x` | 0.25rem · the body's inline inset |",
-          "| `--vc-widget-title-font-size` | the size's title step |",
-          "| `--vc-widget-no-shadow-border-color` | neutral-200 |",
-          "| `--vc-widget-icon-shape-size`, `-icon-size`, `-bg-color`, `-icon-stroke` | 2.25rem · 1.25rem · secondary-400 · 1.6 (`icon-shape`) |",
           "| `--vc-widget-title-font-weight` | `var(--vc-heading-font-weight)`, else 700 |",
           "| `--vc-widget-title-text-transform` | `var(--vc-heading-text-transform)`, else uppercase |",
           "| `--vc-widget-title-letter-spacing` | `var(--vc-heading-letter-spacing)`, else inherited |",
@@ -106,34 +100,6 @@ export const NoBorder: StoryType = {
       },
     },
   },
-};
-
-// A shadowless widget has only its outline left, so it takes the edge colour from its own knob
-// rather than from the one a theme clears in exchange for a shadow.
-export const NoShadowBorderCSSVariable: StoryType = {
-  args: {
-    shadow: false,
-    title: "Widget title",
-  },
-  render: renderWidget(`<div :style="{ '--vc-widget-no-shadow-border-color': '#e5451c' }">
-    <VcWidget v-bind="args">Widget text</VcWidget>
-  </div>`),
-};
-
-// The surface knobs together: a widget can be drawn as a plate that sits straight on the
-// canvas, with the shadow as its only edge.
-export const SurfaceCSSVariables: StoryType = {
-  args: {
-    title: "Widget title",
-  },
-  render: renderWidget(`<div :style="{
-    '--vc-widget-radius': '1.75rem',
-    '--vc-widget-border-color': 'transparent',
-    '--vc-widget-divide-color': '#e7ddce',
-    '--vc-widget-shadow': '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-  }">
-    <VcWidget v-bind="args">Widget text</VcWidget>
-  </div>`),
 };
 
 export const Title: StoryType = {
@@ -510,6 +476,46 @@ export const HeaderFooterOnly: StoryType = {
   },
 };
 
+export const Sizes: StoryType = {
+  render: () => ({
+    setup: () => ({ sizes: SIZES }),
+    template: `<div class="space-y-6">
+      <div v-for="size in sizes" :key="size" class="grid gap-6 sm:grid-cols-2">
+        <VcWidget :title="'Size: ' + size" :size="size">
+          Widget text
+
+          <template #footer>Footer text</template>
+        </VcWidget>
+
+        <VcWidget :title="'Size: ' + size + ', collapsible'" :size="size" collapsible>
+          Widget text
+
+          <template #footer>Footer text</template>
+        </VcWidget>
+      </div>
+    </div>`,
+  }),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+          <VcWidget title="Widget title" size="xs">
+            Widget text
+
+            <template #footer>Footer text</template>
+          </VcWidget>
+
+          <VcWidget title="Widget title" size="xs" collapsible>
+            Widget text
+
+            <template #footer>Footer text</template>
+          </VcWidget>
+        `,
+      },
+    },
+  },
+};
+
 export const Seamless: StoryType = {
   render: renderWidget(`<VcWidget title="Account" size="lg">
     <div class="space-y-6">
@@ -557,38 +563,4 @@ export const Seamless: StoryType = {
       },
     },
   },
-};
-
-// The three padding knobs, set from outside by name. Without them a consumer could only reach
-// this widget's inset through `--p-x`/`--p-t`/`--p-b`, which are the block's private spelling.
-export const PaddingFromTheOutside: StoryType = {
-  args: {
-    title: "Roomier plate",
-  },
-  render:
-    renderWidget(`<div style="--vc-widget-padding-x: 2.5rem; --vc-widget-padding-top: 2.5rem; --vc-widget-padding-bottom: 2.5rem">
-    <VcWidget v-bind="args">Widget text</VcWidget>
-  </div>`),
-};
-
-// The block head: the prepended icon drawn on a disc, with the title set in caps and led to the
-// disc's height so the two make one row. Off by default, because a widget that is a panel rather
-// than a headed block — a checkout section, a cart summary — keeps the bare glyph. The four numbers
-// are reachable by name, so a theme retunes every marked widget at once.
-export const IconShape: StoryType = {
-  args: {
-    title: "Product variations",
-    prependIcon: "cube",
-    iconShape: true,
-    size: "lg",
-  },
-  render: renderWidget(`<div>
-    <VcWidget v-bind="args">Marked: the head of a content block.</VcWidget>
-
-    <VcWidget title="Product variations" prepend-icon="cube" size="lg">Unmarked, which is the default.</VcWidget>
-
-    <div style="--vc-widget-icon-shape-size: 3rem; --vc-widget-icon-shape-bg-color: var(--color-primary-500)">
-      <VcWidget v-bind="args" title="Retuned from outside" />
-    </div>
-  </div>`),
 };

@@ -3,13 +3,13 @@
     <Error404 v-if="isCategoryNotFound" />
 
     <template v-else>
-      <!-- Popup sidebar for mobile and horizontal desktop view -->
+      <!-- Popup sidebar below lg and for the horizontal desktop view -->
       <FiltersPopupSidebar
-        v-if="!hideSidebar && !isBarcodeLookup && (isCompact || isHorizontalFilters)"
+        v-if="!hideSidebar && !isBarcodeLookup && (isMobileLg || isHorizontalFilters)"
         :is-exist-selected-facets="hasSelectedFacets"
         :popup-sidebar-filters="filtersToShow"
         :facets-loading="fetchingFacets"
-        :is-mobile="isCompact"
+        :is-mobile="isMobileLg"
         :is-visible="isFiltersSidebarVisible"
         :loading="fetchingProducts"
         :hide-controls="hideControls"
@@ -18,7 +18,7 @@
         @apply-filters="applyFilters"
       />
 
-      <VcLayout sticky>
+      <VcLayout sticky class="category__layout">
         <template v-if="isSidebarVisible" #sidebar>
           <CategorySelector
             v-if="categoryId || isRoot"
@@ -36,10 +36,21 @@
           />
         </template>
 
-        <!-- The page is laid out as plates on the canvas: the heading is one plate, the category's
-             picture a second beside it, and the listing a third below. -->
-        <div :class="['category__head', { 'category__head--art': headImage }]">
-          <div class="category__head-plate">
+        <!-- Shown only with crumbs or a title from one of the H1's sources below. -->
+        <div
+          v-if="
+            $slots.breadcrumbs ||
+            title ||
+            currentCategory ||
+            loadingCategory ||
+            barcodeQueryParam ||
+            searchParams.keyword
+          "
+          class="category__intro"
+          :class="{ 'category__intro--pictured': categoryImageUrl }"
+          data-test-id="category-intro"
+        >
+          <div class="category__heading">
             <div v-if="$slots.breadcrumbs" class="category__breadcrumbs">
               <slot name="breadcrumbs" />
             </div>
@@ -83,37 +94,42 @@
                 {{ currentCategory?.name }}
               </span>
 
-              <!-- The count answers the grid under it: "8 products found", and on a phone, "8 results". -->
               <sup v-if="showProductsCount" class="category__products-count">
-                <b class="me-1" data-test-id="products-count-label">{{ $n(totalProductsCount, "decimal") }}</b>
-                {{ " " }}
+                <b class="category__products-total" data-test-id="products-count-label">
+                  {{ $n(totalProductsCount, "decimal") }}
+                </b>
 
                 <template v-if="currentCategory && searchQueryParam">
                   {{ $t("pages.catalog.products_found_message_search", totalProductsCount) }}
                 </template>
 
-                <template v-else-if="isMobile">
-                  {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
-                </template>
-
                 <template v-else>
-                  {{ $t("pages.catalog.products_found_label", totalProductsCount) }}
+                  {{ $t("pages.catalog.products_found_message", totalProductsCount) }}
                 </template>
               </sup>
             </VcTypography>
           </div>
 
-          <img v-if="headImage" :src="headImage" alt="" class="category__head-art" />
+          <div v-if="categoryImageUrl" class="category__picture">
+            <VcImage :src="categoryImageUrl" alt="" class="category__image" lazy />
+          </div>
         </div>
 
-        <div class="category__body">
+        <div class="category__listing">
+          <div ref="stickyMobileHeaderAnchor" class="category__header-anchor"></div>
+
           <!-- A barcode lookup applies no facets or in-stock/purchased-before/branch preferences, so it hides them -->
           <template v-if="!hideAllControls">
-            <div class="category__filters">
+            <div
+              class="category__filters"
+              :class="{ 'category__filters--sticky': stickyMobileHeaderIsVisible }"
+              data-test-id="category-toolbar"
+            >
               <!-- Popup sidebar filters toggler -->
               <VcButton
                 v-if="!hideSidebar && !isBarcodeLookup"
                 class="category__facets-button"
+                data-test-id="category-filters-button"
                 icon="filter"
                 size="sm"
                 :aria-label="$t('common.accessibility.open_filters')"
@@ -128,11 +144,10 @@
                 data-test-id="view-switcher"
               />
 
-              <!-- The page's quick filters and its order, one group on the far side of the layout switch -->
-              <div class="category__filters-right">
+              <div v-if="shouldShowControls || shouldShowSorting" class="category__filters-right">
                 <!-- In stock and branches -->
                 <CategoryControls
-                  v-if="!hideControls && !isBarcodeLookup && !isCompact && !isHorizontalFilters"
+                  v-if="shouldShowControls"
                   v-model="localStorageInStock"
                   v-model:purchased-before="localStoragePurchasedBefore"
                   :loading="fetchingProducts"
@@ -143,21 +158,35 @@
                   @apply-purchased-before="resetCurrentPage"
                 />
 
-                <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them) -->
-                <CategorySort
-                  v-if="!hideSorting && (!isHorizontalFilters || isBarcodeLookup)"
-                  v-model="selectedSort"
-                  :options="translatedProductSortingList"
-                  :loading="fetchingProducts"
-                  class="category__sort"
-                  @change="applySort"
-                />
+                <!-- Sorting (also stands in for the horizontal filters' own while a barcode lookup hides them):
+                     a dropdown on mobile, tabs from md -->
+                <div v-if="shouldShowSorting" class="category__sort">
+                  <VcSelect
+                    v-model="selectedSort"
+                    text-field="name"
+                    value-field="id"
+                    :disabled="fetchingProducts"
+                    :items="translatedProductSortingList"
+                    :aria-label="$t('common.buttons.sort_by')"
+                    class="category__sort-dropdown"
+                    size="sm"
+                    @change="resetCurrentPage"
+                  />
+
+                  <CategorySort
+                    v-model="selectedSort"
+                    :options="translatedProductSortingList"
+                    :loading="fetchingProducts"
+                    class="category__sort-tabs"
+                    @change="resetCurrentPage"
+                  />
+                </div>
               </div>
             </div>
 
             <!-- Horizontal filters -->
             <CategoryHorizontalFilters
-              v-if="isHorizontalFilters && !isMobile && !isBarcodeLookup"
+              v-if="isHorizontalFilters && !isBarcodeLookup"
               :facets-loading="fetchingFacets"
               :sortings="sortings"
               :loading="fetchingProducts || fetchingFacets"
@@ -167,11 +196,12 @@
               @reset-facet-filters="resetFacetFilters"
               @change:filters="applyFiltersOnly($event)"
               @show-popup-sidebar="showFiltersSidebar"
-              @apply-sort="applySort"
+              @apply-sort="resetCurrentPage"
             />
 
             <ActiveFilterChips
               v-if="hasSelectedFilters || isResetPageButtonShown || activeControls.length"
+              class="category__active-filters"
               :filters="productsFilters.filters"
               :facets-to-hide="normalizedFacetsToHide"
               :controls="activeControls"
@@ -188,13 +218,13 @@
                 >
                   <span>{{ $t("common.buttons.reset_filters") }}</span>
 
-                  <VcIcon name="reset" variant="solid" />
+                  <VcIcon name="reset" />
                 </VcChip>
 
                 <VcChip v-if="isResetPageButtonShown" color="secondary" variant="outline" clickable @click="resetPage">
                   <span>{{ $t("common.buttons.reset_page") }}</span>
 
-                  <VcIcon name="reset" variant="solid" />
+                  <VcIcon name="reset" />
                 </VcChip>
               </template>
             </ActiveFilterChips>
@@ -203,15 +233,14 @@
           <div ref="categoryProductsAnchor" class="category__products-anchor"></div>
 
           <CategoryProducts
-            ref="categoryProducts"
             :card-type="cardType"
-            :sort-token="sortToken"
+            :columns-amount-desktop="columnsAmountDesktop"
+            :columns-amount-tablet="columnsAmountTablet"
             :fetching-more-products="fetchingMoreProducts"
             :fetching-products="fetchingProducts"
             :fixed-products-count="fixedProductsCount"
             :has-active-filters="hasActiveFilters"
             :items-per-page="itemsPerPage"
-            :grid-columns="gridColumns"
             :pages-count="pagesCount"
             :page-number="currentPage"
             :page-history="pageHistory"
@@ -225,8 +254,8 @@
             @select-product="selectProduct"
           />
 
-          <div v-if="showButtonToDefaultView" class="category__products-bottom">
-            <VcButton color="primary" :to="{ query: { view: 'default' } }">
+          <div class="category__products-bottom">
+            <VcButton v-if="showButtonToDefaultView" color="primary" :to="{ query: { view: 'default' } }">
               {{ $t("pages.catalog.show_all_results") }}
             </VcButton>
           </div>
@@ -239,18 +268,7 @@
 <script setup lang="ts">
 import { useBreakpoints, useElementVisibility, useLocalStorage, watchDebounced, whenever } from "@vueuse/core";
 import { omit } from "lodash-es";
-import {
-  computed,
-  defineAsyncComponent,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  shallowRef,
-  toRef,
-  toRefs,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, toRef, toRefs, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useAnalytics, useThemeContext } from "@/core/composables";
@@ -272,7 +290,6 @@ import {
 } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useCatalogBasePath } from "@/shared/catalog/composables/useCatalogBasePath";
-import { getRowAlignedPageSize, useCatalogGridColumns } from "@/shared/catalog/composables/useCatalogGridColumns";
 import { useCategorySeo } from "@/shared/catalog/composables/useCategorySeo";
 import { useProductSortings } from "@/shared/catalog/composables/useProductSortings";
 import { CATALOG_PAGINATION_MODES, CatalogControl } from "@/shared/catalog/constants/catalog";
@@ -287,7 +304,6 @@ import ProductsFilters from "./products-filters.vue";
 import ViewMode from "./view-mode.vue";
 import type { Product } from "@/core/api/graphql/types";
 import type { FiltersDisplayOrderType, ProductsFiltersType, ProductsSearchParamsType } from "@/shared/catalog";
-import type { ComponentPublicInstance } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import ActiveFilterChips from "@/shared/catalog/components/active-filter-chips.vue";
 import CategoryControls from "@/shared/catalog/components/category/category-controls.vue";
@@ -345,8 +361,8 @@ const currencyCode = computed(() => props.currencyCodeOverride || defaultCurrenc
 
 const breakpoints = useBreakpoints(BREAKPOINTS);
 const isMobile = breakpoints.smaller("md");
-/** Below lg the rail gives way to the filters drawer, and the quick filters move into it with the facets. */
-const isCompact = breakpoints.smaller("lg");
+// Below lg the filters live in the popup sidebar, opened by the toolbar's filters button.
+const isMobileLg = breakpoints.smaller("lg");
 
 const isCategoryNotFound = ref(false);
 
@@ -434,6 +450,7 @@ const {
   catalogPaginationMode: catalogPaginationMode.value,
   facetsToHide: normalizedFacetsToHide.value,
   currencyCodeOverride: () => props.currencyCodeOverride,
+  preserveProductsWhileFetching: true,
 });
 const {
   loading: loadingCategory,
@@ -449,13 +466,16 @@ const { selectedAddress } = useShipToLocation();
 
 const savedViewMode = useLocalStorage<ViewModeType>("viewMode", "grid");
 
-const categoryProducts = useTemplateRef<ComponentPublicInstance>("categoryProducts");
-const gridColumns = useCatalogGridColumns(() => categoryProducts.value?.$el as HTMLElement | undefined);
+// Whole rows of the grid at any width, so `?page=N` starts at the same card on every screen: 12 cards are whole
+// rows of 1, 2, 3 and 4 columns, every count the grid shows.
+const GRID_ROWS_MULTIPLE = 12;
+const itemsPerPage = ref(Math.ceil(DEFAULT_PAGE_SIZE / GRID_ROWS_MULTIPLE) * GRID_ROWS_MULTIPLE);
 
-/** Whole rows per page: 16 cards on three columns left a row of one at the foot of every page. */
-const itemsPerPage = computed(() => getRowAlignedPageSize(gridColumns.value, DEFAULT_PAGE_SIZE));
+const stickyMobileHeaderAnchor = shallowRef<HTMLElement | null>(null);
+const stickyMobileHeaderAnchorIsVisible = useElementVisibility(stickyMobileHeaderAnchor);
+const stickyMobileHeaderIsVisible = computed<boolean>(() => !stickyMobileHeaderAnchorIsVisible.value && isMobile.value);
 
-const isHorizontalFilters = computed(() => !isMobile.value && props.filtersOrientation === "horizontal");
+const isHorizontalFilters = computed(() => !isMobileLg.value && props.filtersOrientation === "horizontal");
 const hideViewModeSelector = computed(() => {
   return !!props.viewMode && viewModes.includes(props.viewMode);
 });
@@ -480,20 +500,32 @@ const emptyViewSearchOnly = computed(() => {
 const hideAllControls = computed(() => {
   return emptyViewSearchOnly.value;
 });
+const shouldShowControls = computed(() => {
+  // Below lg the popup sidebar carries them; when the page hides it, the bar does from md.
+  const controlsInPopup = isMobileLg.value && !props.hideSidebar;
+
+  return (
+    !props.hideControls && !isBarcodeLookup.value && !isMobile.value && !controlsInPopup && !isHorizontalFilters.value
+  );
+});
+const shouldShowSorting = computed(() => {
+  return !props.hideSorting && (!isHorizontalFilters.value || isBarcodeLookup.value);
+});
 
 const isSidebarVisible = computed(() => {
   return (
     !props.hideSidebar &&
-    !isCompact.value &&
+    !isMobileLg.value &&
     !isHorizontalFilters.value &&
     !emptyViewSearchOnly.value &&
     !isBarcodeLookup.value
   );
 });
-
 const showProductsCount = computed(() => {
   return !fetchingProducts.value && !props.hideTotal && !props.fixedProductsCount && !emptyViewSearchOnly.value;
 });
+// The category's first image, the one its SEO image is taken from too (`useCategorySeo`).
+const categoryImageUrl = computed(() => currentCategory.value?.images?.[0]?.url);
 
 const activeControls = computed(() => {
   // A barcode lookup does not apply them, so no chip (nor "Reset filters") may claim one.
@@ -610,7 +642,8 @@ function applyFilters(newFilters: ProductsFiltersType): void {
 }
 
 async function changeProductsPage(pageNumber: number): Promise<void> {
-  if (pageNumber > pagesCount.value) {
+  // While a new query loads, the kept cards and page count still answer the old one.
+  if (fetchingProducts.value || pageNumber > pagesCount.value) {
     return;
   }
 
@@ -693,19 +726,6 @@ function trackViewSearchResults(): void {
     results_count: totalProductsCount.value,
     results_page: currentPage.value,
   });
-}
-
-/** The category's own picture, set per category in the admin; the plate is left out when there is none. */
-const headImage = computed(() => currentCategory.value?.images?.[0]?.url);
-
-// Counted from the press, not from the sorting the store has confirmed: `selectedSort` follows the
-// backend's own `selected` flag and only moves once the search has answered — a second and a half
-// after the grid has had to decide whether to hold its cards or drop them for skeletons.
-const sortToken = ref(0);
-
-function applySort() {
-  sortToken.value += 1;
-  void resetCurrentPage();
 }
 
 function getCategoryListProperties(page: number): Record<string, string | undefined> {
@@ -799,7 +819,7 @@ function isRouteLocationRaw(value: unknown): value is RouteLocationRaw {
   return false;
 }
 
-whenever(() => !isCompact.value, hideFiltersSidebar);
+whenever(() => !isMobileLg.value, hideFiltersSidebar);
 const { addScopeItem, removeScopeItemByType, setQueryScope, prepareScope } = useSearchScore();
 
 const { clearSearchResults } = useSearchBar();
@@ -886,9 +906,8 @@ watchDebounced(
   },
 );
 
-// A page size that follows the column count is not a new question, so it does not scroll the reader.
 watchDebounced(
-  computed(() => JSON.stringify(omit(searchParams.value, "itemsPerPage"))),
+  computed(() => JSON.stringify(searchParams.value)),
   () => {
     if (categoryProductsAnchor.value && (!isHorizontalFilters.value || isMobile.value)) {
       categoryProductsAnchor.value.scrollIntoView({ block: "center" });
@@ -922,7 +941,7 @@ onBeforeUnmount(() => {
 function clearCategoryScope() {
   removeScopeItemByType("category");
 
-  if (!isCompact.value) {
+  if (!isMobileLg.value) {
     clearSearchResults();
   }
 }
@@ -933,385 +952,166 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-// The design's "nested widget" (Ilya, 22.09.2026): a widget lying inside someone else's surface
-// draws no plate of its own and keeps no side inset, so its heading and its rows stand on one
-// vertical with whatever holds it — here the rail's cards, and in the phone's drawer the drawer.
-@mixin nested-widget {
-  .vc-widget {
-    --vc-widget-divide-color: transparent;
-
-    @apply rounded-none border-0 bg-transparent px-0 shadow-none;
-  }
-
-  .vc-widget__header,
-  .vc-widget__slot {
-    @apply px-0;
-  }
-
-  // The heading carries the hairline under it; rounded like the widget, the rule's ends curl up.
-  .vc-widget__header,
-  .vc-widget__header-container {
-    @apply rounded-none;
-  }
-
-  .vc-widget__slot-container,
-  .vc-widget__footer-container {
-    @apply border-0;
-  }
-
-  // The kit paints each row paper white, which on the warm surface reads as a block behind the list.
-  // Resting rows only — the kit's hover and active fills stay as they are.
-  .vc-menu-item__inner {
-    @apply rounded-md px-0;
-
-    &:not(:hover, .vc-menu-item__inner--active) {
-      @apply bg-transparent;
-    }
-  }
-
-  .vc-widget__append-icon {
-    --vc-icon-size: 1.5rem;
-  }
-
-  // The field stands on the column's edges like the rows under it, and the heading's hairline is
-  // the only rule: the design keeps the kit's 12px inset and a second line under the field, a
-  // leftover from when a facet had side padding of its own, and in a card it read as a box in a box.
-  .facet-filter-widget__search {
-    @apply border-0 px-0 pb-1 pt-2.5;
-  }
-
-  // The rows start right under the heading's rule, as the design stacks them; the kit pads its list
-  // 6px at each end for a widget that had no such rule.
-  .facet-filter-widget__container {
-    @apply py-0;
-  }
-
-  // The fade over a cut-off list ends on the list's own edge; the kit hangs it 6px past, into the
-  // padding that is gone here, and in a scrolling list that overhang opened a scrollbar.
-  .facet-filter-widget__fade::after {
-    @apply bottom-0;
-  }
-
-  // The kit squares the bottom of anything in a widget's footer to meet the widget's own corners.
-  // Here the footer is a pill button floating inside the card, and a squared hover fill read as a tab.
-  .facet-filter-widget__more {
-    @apply rounded-full;
-  }
-}
-
-// The drawer is teleported out of the page and carries the facets on its own surface, so it takes
-// the nested widget and nothing of the rail's cards.
-.filters-popup-sidebar {
-  @include nested-widget;
-
-  .vc-widget__title {
-    @apply text-sm leading-[1.125rem];
-  }
-
-  // The drawer keeps the kit's own list rhythm, as the design's does: rows 40 (a 20px line and 10
-  // above and below) and 16 between facets.
-  .products-filters__container {
-    @apply gap-4;
-  }
-
-  .facet-filter-widget__container .vc-menu-item__content {
-    @apply min-h-5;
-  }
-
-  .facet-filter-widget__fade::after {
-    --tw-gradient-from: theme("colors.additional.50") var(--tw-gradient-from-position);
-  }
-}
-
 .category {
-  // The page is plates on the canvas, on the numbers PR #2494 built for the header and footer:
-  // one radius, one inside, one shadow and one step between every plate. The fallbacks are those
-  // values, so a theme without the paprika tokens still gets round plates.
-  --category-plate-radius: var(--plate-radius, 1.75rem);
-  --category-plate-pad-y: var(--plate-pad-y, 2.25rem);
-  --category-plate-pad-x: var(--plate-pad-x, 2rem);
-  --category-plate-gap: var(--page-stack, 1.625rem);
-  --category-plate-shadow: var(--plate-shadow, theme("boxShadow.md"));
+  // Draws nothing unless the category has a picture: then, from md, the heading and the picture share a row.
+  &__intro {
+    @apply contents;
 
-  // The page's plate, so every plate on the page is one colour and they turn dark together.
-  --category-plate-bg: var(--plate-bg, theme("colors.additional.50"));
-
-  // The step inside a plate between its toolbar and the grid under it.
-  --category-inner: 1.5rem;
-
-  @media (width < 900px) {
-    --category-inner: 1.25rem;
-  }
-
-  %plate {
-    padding: var(--category-plate-pad-y) var(--category-plate-pad-x);
-    border-radius: var(--category-plate-radius);
-    background: var(--category-plate-bg);
-    box-shadow: var(--category-plate-shadow);
-
-    // In dark a plate's edge is the light catching its top, not an outline.
-    html.dark & {
-      box-shadow:
-        inset 0 1px 0 var(--glass-sheen, transparent),
-        var(--category-plate-shadow);
-    }
-  }
-
-  // Between the rail and the listing only: below md the layout unboxes its content column, and a
-  // row gap would add itself to the heading's own step.
-  .vc-layout__container {
-    column-gap: var(--category-plate-gap);
-  }
-
-  // 280 wide, the design's rail. Two classes deep: the layout sets the width through its own
-  // position modifier, and an equal-weight rule loses to it on load order.
-  .vc-layout .vc-layout__sidebar-container {
-    width: 17.5rem;
-  }
-
-  // The rail is not one plate but a stack of cards — the category list and every facet in a card
-  // of its own, 20 apart (Ilya, 22.09.2026). On one continuous surface a gap between two blocks
-  // reads as an empty line rather than as a border.
-  .vc-layout__sidebar {
-    @apply flex w-full flex-col gap-5;
-
-    @include nested-widget;
-
-    .products-filters__container {
-      @apply flex flex-col gap-5;
-    }
-
-    // A card repeats the plate's surface at a smaller radius — 22 on a block this narrow looks
-    // inflated, 16 keeps it in the family.
-    .category__selector,
-    .products-filters__container > * > .vc-widget,
-    .slider-filter > .vc-widget {
-      @apply rounded-2xl;
-
-      padding: 1rem 1.25rem 0.75rem;
-      background: var(--category-plate-bg);
-      box-shadow: var(--category-plate-shadow);
-
-      html.dark & {
-        box-shadow:
-          inset 0 1px 0 var(--glass-sheen, transparent),
-          var(--category-plate-shadow);
-      }
-    }
-
-    // Every block on the rail is headed the same way — Geologica 18/22 over a hairline — so the
-    // category list and the facets under it read as one level (Ilya's Figma, 22.09.2026). The
-    // WEIGHT is no longer pinned here: the display face went to 600 across the theme
-    // (Ilya, 24.09.2026) and the kit's title reads that knob, so a `font-bold` on this rule alone
-    // would leave the facet rail heavier than every other heading on the page.
-    .vc-widget__header-container {
-      @apply p-0;
-    }
-
-    // The hairline under a heading steps up to neutral 300 in dark, where 200 on the plate vanishes.
-    .vc-widget__header {
-      @apply min-h-0 border-b border-neutral-200 pb-2 pt-0;
-
-      html.dark & {
-        @apply border-neutral-300;
-      }
-    }
-
-    .vc-widget__title {
-      @apply font-heading text-lg normal-case leading-[1.375rem] tracking-[-0.02em] text-neutral-950;
-    }
-
-    .vc-widget__prepend-append,
-    .vc-widget__append-icon {
-      @apply flex h-6;
-    }
-
-    // A folded facet is its label alone: the hairline would hang along the card's bottom edge.
-    .vc-widget--collapsed .vc-widget__header {
-      @apply border-b-0 pb-0.5;
-    }
-
-    .facet-filter-widget .vc-widget__slot-container {
-      @apply pt-1;
-    }
-
-    .slider-filter-widget .vc-widget__slot {
-      @apply pb-1 pt-4;
-    }
-
-    // Rows are 36 — an 18 checkbox and 9 above and below — and the name is quieter than the
-    // heading over it.
-    .facet-filter-widget__container .vc-menu-item__inner {
-      @apply py-[0.5625rem];
-    }
-
-    .facet-filter-widget__container .vc-menu-item__content {
-      @apply block min-h-[1.125rem] truncate leading-[1.125rem] text-neutral-700;
-    }
-
-    // The fade over a cut-off list ends in the card's colour, not white, or it draws a pale band.
-    .facet-filter-widget__fade::after {
-      --tw-gradient-from: var(--category-plate-bg) var(--tw-gradient-from-position);
-      --tw-gradient-to: transparent var(--tw-gradient-to-position);
-    }
-
-    // The category list's heading is the widget's own title and the list comes straight under it,
-    // 10 below the hairline, with the card's 20 all round.
-    .category__selector {
-      @apply p-5;
-
-      .vc-widget__header {
-        @apply pb-1.5;
-      }
-
-      .vc-widget__title {
-        @apply tracking-[-0.01em];
-      }
-
-      .vc-widget__slot {
-        @apply px-0 pb-0 pt-2.5;
-      }
-    }
-  }
-
-  // The heading row is a text plate and the category's picture, 2 : 1 at one fixed height, from a
-  // portrait tablet up; the picture answers "where am I" faster than the title does. On a phone
-  // the row is the text plate alone.
-  &__head {
-    @apply grid;
-
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--category-plate-gap);
-    margin-bottom: var(--category-plate-gap);
-
-    @media (min-width: theme("screens.md")) {
-      block-size: 8.75rem;
-
-      > .category__head-plate {
-        @apply py-0;
-      }
-    }
-
-    &--art {
+    &--pictured {
       @media (min-width: theme("screens.md")) {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        @apply grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-x-5;
       }
     }
   }
 
-  // 140 is the whole row, so the plate's own vertical inside does not fit in it: the text is
-  // centred instead.
-  &__head-plate {
-    @extend %plate;
-    @apply flex min-w-0 flex-col justify-center;
-  }
-
-  // The picture is its own plate, on the plate's material: the same shadow and a 2px edge of half
-  // white. box-sizing matters — the row is exactly 140, and an outside border would push it out.
-  &__head-art {
-    @apply block size-full min-h-0 box-border object-cover object-center;
-
-    border-radius: var(--category-plate-radius);
-    border: 2px solid rgb(from theme("colors.additional.50") r g b / 0.5);
-    background: var(--category-plate-bg);
-    box-shadow: var(--category-plate-shadow);
-
-    // Under the text on a phone it would be a second screenful before the products.
-    @media (width < theme("screens.md")) {
-      @apply hidden;
-    }
-
-    html.dark & {
-      border-color: rgb(from theme("colors.primary.950") r g b / 0.5);
-    }
-  }
-
-  &__breadcrumbs {
-    @apply mb-3.5;
-  }
-
-  // Not the home page's display h1 but a caption to the row: 30 on 1.12, where the full h1 took
-  // the height the picture needs.
-  &__title {
-    --vc-typography-text-transform: none;
-
-    @apply font-heading text-[1.875rem] font-semibold leading-[1.12] tracking-[-0.03em];
-
-    @media (min-width: 1920px) {
-      @apply text-[2.0625rem];
-    }
-  }
-
-  // A note to the title, not part of it: 14 and quiet, raised as a superscript the way the design sets
-  // it — by the line box, not by the reset's relative offset.
-  &__products-count {
-    @apply static ms-2 whitespace-nowrap align-super text-sm font-normal normal-case leading-[1.12] tracking-normal text-neutral-500;
-  }
-
-  &__title-skeleton {
-    @apply inline-block w-48 bg-neutral-200 md:w-64;
-  }
-
-  &__body {
-    @extend %plate;
-  }
-
-  // Layout switch on the left; the quick filters and the sort together on the right.
-  &__filters {
-    @apply flex flex-wrap items-center gap-3;
-
-    margin-bottom: var(--category-inner);
-  }
-
-  // The layout switch and the sort are the design's seg track: no rim, 13 each side of a label, and
-  // the soft plate shadow on the sliding pill and the chosen segment rather than the kit's md.
-  .vc-tab-switch-group {
-    --vc-tab-switch-padding-x: 0.8125rem;
-    --vc-tab-switch-group-pill-shadow: var(--category-plate-shadow);
-    --vc-tab-switch-checked-shadow: var(--category-plate-shadow);
-
-    // In dark the pill carries the fill and its own rim; a shadow on the segment over it would lay a
-    // second veil on the pill's edge.
-    html.dark & {
-      --vc-tab-switch-checked-shadow: none;
-    }
-  }
-
-  &__filters-right {
-    @apply ms-auto flex flex-wrap items-center gap-5;
-
-    // Below 1240 the group takes a line of its own: the sort would otherwise eat the switches'
-    // width and break their labels in the middle.
-    @media (width < 1240px) {
-      @apply ms-0 w-full justify-between;
-    }
-
+  // Plain containers that draw nothing. Below md the layout's column has no box and its items are the layout's flex
+  // items, whose margins do not collapse; these have no box there either, so their items keep that spacing.
+  &__heading,
+  &__listing {
     @media (width < theme("screens.md")) {
       @apply contents;
     }
   }
 
+  &__breadcrumbs {
+    @apply mb-2.5;
+
+    @media (min-width: theme("screens.md")) {
+      @apply mb-4;
+    }
+  }
+
+  &__selector {
+    @apply mb-4;
+
+    @media (min-width: theme("screens.md")) {
+      @apply mb-5;
+    }
+  }
+
+  &__title {
+    --vc-typography-text-transform: none;
+  }
+
+  &__title-skeleton {
+    @apply inline-block w-48 bg-neutral-200;
+
+    @media (min-width: theme("screens.md")) {
+      @apply w-64;
+    }
+  }
+
+  &__products-count {
+    @apply -top-1 ms-2 whitespace-nowrap text-sm font-normal normal-case text-neutral;
+
+    @media (min-width: theme("screens.lg")) {
+      @apply top-[-0.5em] text-base;
+    }
+  }
+
+  &__products-total {
+    @apply me-1;
+  }
+
+  // Decorative, from md only (lazy, so a phone does not download it). At least as tall as soft's heading plate, and as
+  // tall as the heading when that grows.
+  &__picture {
+    @apply relative hidden min-h-[8.75rem] overflow-hidden rounded-[--vc-radius];
+
+    @media (min-width: theme("screens.md")) {
+      @apply block;
+    }
+  }
+
+  // Out of the flow: the image's own size never sets the row's height.
+  &__image {
+    --vc-image-object-fit: cover;
+
+    @apply absolute inset-0 size-full;
+  }
+
+  &__filters {
+    @apply flex items-center gap-3 my-3;
+
+    &:empty {
+      @apply h-2;
+    }
+
+    @media (min-width: theme("screens.md")) {
+      @apply mb-3.5 mt-3 flex-wrap;
+    }
+
+    @media (min-width: theme("screens.xl")) {
+      @apply gap-x-6;
+    }
+
+    // Pinned flush under the sticky app header, which publishes its height. It stays under the header's layer, so the
+    // header's own overlays (the search panel) cover it.
+    &--sticky {
+      @apply sticky top-[var(--vc-app-header-height,0px)] z-30 -mx-6 bg-additional-50 px-5 py-3 shadow-lg;
+    }
+  }
+
+  // Opens the popup sidebar, where the filters live below lg; it leads the bar's row.
   &__facets-button {
+    @apply order-first;
+
     @media (min-width: theme("screens.lg")) {
       @apply hidden;
     }
   }
 
-  // On a phone the five tabs take a line of their own; the track scrolls when even that is short.
-  &__sort {
+  // Switches and sorting: from xl they end the view mode's row; md–xl their own row (switches at the start, sorting
+  // at the end); below md the bar's row.
+  &__filters-right {
+    @apply flex flex-wrap items-center gap-5;
+
     @media (width < theme("screens.md")) {
-      @apply w-full min-w-0 flex-auto;
+      @apply contents;
+    }
+
+    @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
+      @apply w-full;
+    }
+
+    @media (min-width: theme("screens.xl")) {
+      @apply ms-auto;
+    }
+  }
+
+  &__sort {
+    @apply flex items-center;
+
+    @media (width < theme("screens.md")) {
+      @apply grow;
+    }
+
+    // At the row's end with or without the switches.
+    @media (min-width: theme("screens.md")) and (width < theme("screens.xl")) {
+      @apply ms-auto;
+    }
+  }
+
+  &__sort-dropdown {
+    @apply w-full;
+
+    @media (min-width: theme("screens.md")) {
+      @apply hidden;
+    }
+  }
+
+  &__sort-tabs {
+    @media (width < theme("screens.md")) {
+      @apply hidden;
     }
   }
 
   &__view-mode {
-    @media (width < theme("screens.md")) {
-      @apply order-last;
-    }
-  }
+    @apply order-last;
 
-  .active-filter-chips {
-    @apply mb-4;
+    @media (min-width: theme("screens.md")) {
+      @apply order-first me-auto;
+    }
   }
 
   &__products-bottom {

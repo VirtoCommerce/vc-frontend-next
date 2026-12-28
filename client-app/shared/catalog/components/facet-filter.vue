@@ -32,7 +32,7 @@
           <span>{{ item.label }}</span>
 
           <template #append>
-            <VcBadge class="facet-filter-widget__count" variant="soft" size="sm" rounded color="secondary">
+            <VcBadge variant="soft" size="sm" rounded color="secondary">
               {{ $n(Number(item.count), "decimal") }}
             </VcBadge>
           </template>
@@ -49,12 +49,15 @@
     </template>
 
     <template v-if="isShowMoreVisible" #footer-container>
-      <VcButtonSeeMoreLess v-model="isExpanded" class="facet-filter-widget__more" />
+      <!-- VcWidget rounds this slot's child to the card's corners: the footer takes them, the button keeps its own -->
+      <div class="facet-filter-widget__footer">
+        <VcButtonSeeMoreLess v-model="isExpanded" class="facet-filter-widget__more" />
+      </div>
     </template>
 
     <template #title>
       <span class="facet-filter-widget__title">
-        <span class="facet-filter-widget__title-label">{{ facet.label }}</span>
+        <span class="facet-filter-widget__title-label">{{ label }}</span>
 
         <VcBadge
           v-if="hasSelected"
@@ -90,7 +93,7 @@
         variant="outline"
         v-bind="triggerProps"
       >
-        {{ facet.label }}
+        {{ label }}
 
         <template #append>
           <span class="facet-filter-dropdown__append">
@@ -155,6 +158,7 @@
 import { breakpointsTailwind, useBreakpoints, useElementVisibility } from "@vueuse/core";
 import { computed, ref, shallowRef, toRef, watch } from "vue";
 import { areStringOrNumberEqual } from "@/core/utilities";
+import { useFacetLabel } from "@/shared/catalog/composables/useFacetLabel";
 import type {
   SearchProductFilterRangeValue,
   SearchProductFilterResult,
@@ -179,6 +183,7 @@ const emit = defineEmits<IEmits>();
 const props = defineProps<IProps>();
 
 const facet = toRef(props, "facet");
+const label = useFacetLabel(facet);
 
 const breakpoints = useBreakpoints(breakpointsTailwind);
 

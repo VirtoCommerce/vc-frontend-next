@@ -1,5 +1,5 @@
 <template>
-  <VcChip v-if="isDigital" :size="size" variant="outline-dark" color="info" rounded>
+  <VcChip v-if="isDigital" class="in-stock" :size="size" variant="outline-dark" color="info" rounded>
     <VcIcon name="cloud" variant="solid" />
 
     {{ $t("common.labels.digital_product") }}
@@ -7,26 +7,46 @@
 
   <VcChip
     v-else-if="isInStock"
+    class="in-stock"
     :size="size"
     variant="outline-dark"
-    :color="flagLowStock && isLowStock ? 'danger' : 'success'"
+    :color="isLowStock ? 'warning' : 'success'"
     rounded
-    :title="$t('common.labels.in_stock')"
+    :nowrap="false"
+    :title="
+      isLowStock || textEnabled || !quantity
+        ? undefined
+        : $t('shared.catalog.in_stock.in_stock', { quantity: inStockQuantityLabel })
+    "
   >
     <VcIcon name="cube" variant="solid" />
 
-    <span class="inline-block min-w-3 text-center">
-      <template v-if="labeled && quantity">
-        {{ isLowStock ? $t("shared.catalog.product_card.low_stock") : $t("common.labels.in_stock") }}:
-        {{ inStockQuantityLabel }}
+    <span class="in-stock__count">
+      <template v-if="isLowStock">
+        {{ $t("shared.catalog.in_stock.low_stock", { quantity: inStockQuantityLabel }) }}
       </template>
 
-      <template v-else>{{ quantity ? inStockQuantityLabel : $t("common.labels.in_stock") }}</template>
+      <template v-else-if="!quantity">
+        {{ $t("common.labels.in_stock") }}
+      </template>
+
+      <template v-else-if="textEnabled">
+        {{ $t("shared.catalog.in_stock.in_stock", { quantity: inStockQuantityLabel }) }}
+      </template>
+
+      <template v-else>
+        <span aria-hidden="true">{{ inStockQuantityLabel }}</span>
+
+        <span class="in-stock__spoken">
+          {{ $t("shared.catalog.in_stock.in_stock", { quantity: inStockQuantityLabel }) }}
+        </span>
+      </template>
     </span>
   </VcChip>
 
   <VcChip
     v-else
+    class="in-stock"
     :size="size"
     variant="outline-dark"
     color="danger"
@@ -37,15 +57,14 @@
   >
     <VcIcon name="cube" variant="solid" />
 
-    <span class="inline-block min-w-3 text-center">
-      {{ labeled ? $t("common.messages.product_out_of_stock") : 0 }}
-    </span>
+    <span class="in-stock__count">0</span>
   </VcChip>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
 import { MAX_DISPLAY_IN_STOCK_QUANTITY } from "@/core/constants";
+import { LOW_STOCK_THRESHOLD } from "@/shared/catalog/constants/product";
 
 interface IProps {
   isInStock?: boolean;
@@ -53,11 +72,10 @@ interface IProps {
   isDigital?: boolean;
   quantity?: number | null;
   size?: VcChipSizeType;
+  /** Name a known count as "In stock: N"; without it the count stands alone, titled "In stock: N". */
   textEnabled?: boolean;
-  /** Name the state beside the count — "In stock: 142" — where no column heading says what it counts. */
-  labeled?: boolean;
-  /** Turn the chip red at a low count, as the catalog does; elsewhere a low count is still in stock. */
-  flagLowStock?: boolean;
+  /** Mark a low count as a warning that reads "Low stock: N"; without it a low count reads as any other. */
+  showLowStock?: boolean;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -67,10 +85,7 @@ const props = withDefaults(defineProps<IProps>(), {
   textEnabled: true,
 });
 
-/** At or under this many, the stock is low: "Low stock: 4". */
-const LOW_STOCK_THRESHOLD = 10;
-
-const isLowStock = computed(() => !!props.quantity && props.quantity <= LOW_STOCK_THRESHOLD);
+const isLowStock = computed(() => props.showLowStock && !!props.quantity && props.quantity <= LOW_STOCK_THRESHOLD);
 
 const inStockQuantityLabel = computed<string>(() =>
   props.quantity && props.quantity > MAX_DISPLAY_IN_STOCK_QUANTITY
@@ -78,3 +93,16 @@ const inStockQuantityLabel = computed<string>(() =>
     : props.quantity!.toString(),
 );
 </script>
+
+<style lang="scss">
+.in-stock {
+  &__count {
+    @apply inline-block min-w-3 text-center;
+  }
+
+  // A bare count is only a number to the eye; a screen reader hears it named.
+  &__spoken {
+    @apply sr-only;
+  }
+}
+</style>

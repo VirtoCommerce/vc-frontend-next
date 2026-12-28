@@ -38,11 +38,7 @@ const cols = computed(() => ({
   md: props.columns?.md ?? 4,
   lg: props.columns?.lg ?? 5,
   xl: props.columns?.xl ?? 6,
-  // The two widest rungs hold the 2xl count: the grid's column ladder ends at 2xl, and
-  // `short` reads this map by the active breakpoint — without them it would fall back to 4.
   "2xl": props.columns?.["2xl"] ?? 6,
-  "3xl": props.columns?.["3xl"] ?? props.columns?.["2xl"] ?? 6,
-  "4xl": props.columns?.["4xl"] ?? props.columns?.["2xl"] ?? 6,
 }));
 
 const currentBreakpoint = computed(() => breakpoints.active().value ?? "default");
@@ -62,18 +58,8 @@ const visibleChildren = computed(() => {
 
 <style lang="scss">
 .vc-products-grid {
-  $short: "";
-
-  @apply @container;
-
-  &--short {
-    $short: &;
-  }
-
   &__wrapper {
     --cols: v-bind(cols.default);
-
-    @apply grid gap-6 grid-cols-[repeat(var(--cols),minmax(0,1fr))];
 
     @media (min-width: theme("screens.xs")) {
       --cols: v-bind(cols.xs);
@@ -101,3 +87,5 @@ const visibleChildren = computed(() => {
   }
 }
 </style>
+
+<style lang="scss" src="./vc-products-grid.scss"></style>

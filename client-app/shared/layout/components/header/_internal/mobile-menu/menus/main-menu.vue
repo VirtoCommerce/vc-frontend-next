@@ -6,9 +6,9 @@
   </Teleport>
 
   <section class="main-menu">
-    <ul class="main-menu__list">
+    <ul class="main-menu__group" data-test-id="main-menu-group">
       <li>
-        <MobileMenuLink :link="menuItem" big @close="$emit('close')">
+        <MobileMenuLink :link="menuItem" class="main-menu__link" size="lg" @close="$emit('close')">
           {{ menuItem.title }}
         </MobileMenuLink>
       </li>
@@ -33,26 +33,32 @@
       </li>
     </ul>
 
-    <div class="main-menu__list main-menu__list--account">
+    <div class="main-menu__group main-menu__group--account" data-test-id="main-menu-group">
       <template v-if="isAuthenticated">
         <!-- Account -->
-        <div class="main-menu__user">
+        <div class="main-menu__profile">
           <div class="main-menu__avatar">
-            <VcImage v-if="user.photoUrl" :src="user.photoUrl" :alt="user.contact?.fullName" lazy />
+            <VcImage
+              v-if="user.photoUrl"
+              :src="user.photoUrl"
+              :alt="user.contact?.fullName"
+              class="main-menu__photo"
+              lazy
+            />
 
             <VcIcon v-else name="user" />
           </div>
 
           <div class="main-menu__identity">
             <template v-if="operator">
-              <span class="font-bold">
+              <span class="main-menu__name">
                 {{ operator.contact?.fullName || operator.userName }}
               </span>
 
               {{ $t("shared.layout.header.top_header.logged_in_as") }}
             </template>
 
-            <span class="font-bold">
+            <span class="main-menu__name">
               {{ user.contact?.fullName || user.userName }}
             </span>
           </div>
@@ -62,7 +68,7 @@
           <button
             v-if="operator"
             type="button"
-            class="main-menu__action main-menu__action--operator"
+            class="main-menu__back-to-operator"
             data-test-id="mobile-back-to-operator-button"
             @click="onBackToOperator"
           >
@@ -73,7 +79,7 @@
 
           <button
             type="button"
-            class="main-menu__action"
+            class="main-menu__logout"
             data-test-id="mobile-account-menu-logout-row"
             @click="signMeOut"
           >
@@ -90,7 +96,7 @@
                no list to interleave into. Priority-aware mobile is deferred to the mobile-menu redesign.
                See AccountNavigationSectionType.priority. -->
           <li v-for="section in mobileRegisteredAccountSections" :key="section.id">
-            <MobileMenuLink :link="section" big @select="$emit('selectItem', section)">
+            <MobileMenuLink :link="section" class="main-menu__link" size="lg" @select="$emit('selectItem', section)">
               {{ section.title }}
             </MobileMenuLink>
           </li>
@@ -100,7 +106,8 @@
             <MobileMenuLink
               v-if="mobilePurchasingMenuItem"
               :link="mobilePurchasingMenuItem"
-              big
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobilePurchasingMenuItem!)"
             >
               {{ mobilePurchasingMenuItem.title }}
@@ -112,7 +119,8 @@
             <MobileMenuLink
               v-if="mobileMarketingMenuItem && mobileMarketingMenuItem.children?.length"
               :link="mobileMarketingMenuItem"
-              big
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileMarketingMenuItem!)"
             >
               {{ mobileMarketingMenuItem.title }}
@@ -124,7 +132,8 @@
             <MobileMenuLink
               v-if="mobileCorporateMenuItem && isCorporateMember"
               :link="mobileCorporateMenuItem"
-              big
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileCorporateMenuItem!)"
             >
               {{ mobileCorporateMenuItem.title }}
@@ -136,7 +145,8 @@
             <MobileMenuLink
               v-if="mobileUserMenuItem"
               :link="mobileUserMenuItem"
-              big
+              class="main-menu__link"
+              size="lg"
               @select="$emit('selectItem', mobileUserMenuItem!)"
             >
               {{ mobileUserMenuItem.title }}
@@ -146,13 +156,14 @@
       </template>
 
       <!-- Unauthorized links -->
-      <ul v-else class="mb-1">
+      <ul v-else class="main-menu__guest">
         <li>
           <MobileMenuLink
             v-for="item in unauthorizedMenuItems"
             :key="item.title"
             :link="item"
-            big
+            class="main-menu__link main-menu__link--guest"
+            size="lg"
             @close="$emit('close')"
           >
             {{ item.title }}
@@ -164,7 +175,8 @@
       <MobileMenuLink
         v-if="supportedCurrencies.length > 1"
         :link="settingsMenuItem"
-        big
+        class="main-menu__link"
+        size="lg"
         @select="$emit('selectItem', settingsMenuItem)"
       >
         {{ $t("shared.layout.header.mobile.settings") }}
@@ -223,62 +235,62 @@ const settingsMenuItem: ExtendedMenuLinkType = {
 
 <style lang="scss">
 .main-menu {
-  // The menu's outline: the store's own links, then — behind a hairline — who is signed in and
-  // what their account holds. Both halves share the plate's inside (24), and the rows carry
-  // their own height, so the list only spends what it needs.
   @apply grow overflow-y-auto;
 
-  // The hairline between the store's links and the account block, drawn off the menu's own ink
-  // rather than off additional-50: that step is white in light presets and near-black in dark
-  // ones, so the rule vanished exactly where a dark plate needs it most.
-  > * + * {
-    border-top: 1px solid rgb(from var(--mobile-menu-text-color) r g b / 0.2);
-  }
-
-  &__list {
-    @apply flex flex-col gap-y-1 px-6 pb-5 pt-3;
+  &__group {
+    @apply flex flex-col gap-y-2 px-9 py-6;
 
     &--account {
-      @apply py-5;
+      @apply border-t border-additional-50/20;
     }
   }
 
-  &__user {
-    @apply mb-2 mt-1 flex flex-row items-center gap-3 font-heading;
+  &__link {
+    &--guest {
+      --mobile-menu-link-padding-block: theme("spacing[1.5]");
+    }
+  }
 
-    color: var(--mobile-menu-text-color);
+  &__profile {
+    @apply my-2 flex flex-row gap-4 text-xl;
   }
 
   &__avatar {
-    @apply flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-accent-300;
+    @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-accent-300;
+  }
 
-    img {
-      @apply size-10;
-    }
+  &__photo {
+    @apply size-12;
   }
 
   &__identity {
-    @apply line-clamp-3 flex flex-wrap items-center gap-x-1 [word-break:break-word];
+    @apply line-clamp-3 flex flex-wrap items-center gap-x-1 text-[--mobile-menu-text-color];
+
+    overflow-wrap: anywhere;
   }
 
-  &__sections {
-    @apply flex flex-col gap-y-2;
+  &__name {
+    @apply font-bold;
   }
 
   &__actions {
     @apply mb-4 flex justify-between gap-2;
   }
 
-  &__action {
-    @apply flex items-center gap-1.5 text-sm font-semibold;
+  &__back-to-operator {
+    @apply flex items-center gap-1 font-bold text-[--mobile-menu-navigation-color];
+  }
 
-    color: var(--mobile-menu-link-color);
+  &__logout {
+    @apply flex items-center gap-1 font-bold text-[--mobile-menu-link-color];
+  }
 
-    // Leaving impersonation is not the same act as signing out, and the design keeps it in the
-    // menu's navigation ink so the two never read as one pair of buttons.
-    &--operator {
-      color: var(--mobile-menu-navigation-color);
-    }
+  &__sections {
+    @apply flex flex-col gap-y-2;
+  }
+
+  &__guest {
+    @apply mb-1;
   }
 }
 </style>

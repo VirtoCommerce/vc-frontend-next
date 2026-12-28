@@ -3,5 +3,4 @@ export * from "./useHeaderCountLabel";
 export * from "./useHeaderLogo";
 export * from "./useNestedMobileHeader";
 export * from "./usePageLayout";
-export * from "./useStuckPlate";
 export * from "./useThemeChrome";

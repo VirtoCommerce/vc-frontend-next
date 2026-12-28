@@ -3,7 +3,6 @@
     v-if="products.length"
     :title="title"
     prepend-icon="cursor-click"
-    icon-shape
     size="lg"
     v-track-item="products"
     data-vc-track="product-list"

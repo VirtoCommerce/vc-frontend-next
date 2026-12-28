@@ -11,7 +11,7 @@
     ]"
     v-bind="attrs"
   >
-    <VcLabel v-if="label" :for-id="componentId" :required="required" :error="error" size="xs">
+    <VcLabel v-if="label" :for-id="componentId" :required="required" :error="error">
       {{ label }}
     </VcLabel>
 
@@ -96,72 +96,4 @@ const text = useVModel(props, "modelValue", emit);
 const describedById = computed(() => (props.message || props.counter ? detailsId : undefined));
 </script>
 
-<style lang="scss">
-.vc-textarea {
-  $readonly: "";
-  $disabled: "";
-  $noResize: "";
-  $error: "";
-
-  --radius: var(--vc-textarea-radius, var(--vc-radius, 0.5rem));
-  // Falls back to the input's caption token, so the field labels of one form match.
-  --vc-label-color: var(--vc-textarea-label-color, var(--vc-input-label-color, theme("colors.neutral.700")));
-
-  @apply flex flex-col text-neutral-950 font-normal;
-
-  &--readonly {
-    $readonly: &;
-  }
-
-  &--disabled {
-    $disabled: &;
-  }
-
-  &--no-resize {
-    $noResize: &;
-  }
-
-  &--error {
-    $error: &;
-  }
-
-  &__asterisk {
-    @apply text-danger;
-  }
-
-  &__input {
-    @apply p-3 w-full rounded-[--radius] border text-base bg-additional-50;
-
-    #{$noResize} & {
-      @apply resize-none;
-    }
-
-    &::placeholder {
-      @apply text-neutral-600 font-normal;
-
-      #{$error} & {
-        @apply text-danger-500;
-      }
-    }
-
-    &:autofill {
-      // 950, not 100: the ramp's readable end in BOTH themes. 100 is #f1eae0 in light, which is
-      // all but invisible on the pale row Chrome paints an autofilled field with.
-      -webkit-text-fill-color: var(--color-neutral-950);
-
-      &:disabled {
-        -webkit-text-fill-color: var(--color-neutral-500);
-      }
-    }
-
-    &[disabled],
-    #{$disabled} & {
-      @apply bg-neutral-100 cursor-not-allowed;
-    }
-
-    #{$error} & {
-      @apply border-danger;
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-textarea.scss"></style>

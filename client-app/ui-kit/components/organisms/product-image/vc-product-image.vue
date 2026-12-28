@@ -1,5 +1,8 @@
 <template>
-  <div class="vc-product-image">
+  <div
+    class="vc-product-image"
+    :class="{ [`vc-product-image--hide-pagination-from--${hidePaginationFrom}`]: hidePaginationFrom }"
+  >
     <Swiper
       v-if="images?.length > 1"
       :modules="[Pagination, Navigation]"
@@ -92,6 +95,8 @@ interface IProps {
   imgSrc?: string;
   lazy?: boolean;
   to?: RouteLocationRaw;
+  /** Hide the carousel's dots from this breakpoint up; without it they show at every width. */
+  hidePaginationFrom?: BreakpointsType;
 }
 
 const props = withDefaults(defineProps<IProps>(), {
@@ -120,135 +125,4 @@ function slideChanged(swiper: SwiperInstance) {
 }
 </script>
 
-<style lang="scss">
-@use "@/ui-kit/styles/focus-ring" as *;
-
-.vc-product-image {
-  $self: &;
-  $carouselImg: "";
-  $img: "";
-
-  --radius: var(--vc-product-image-radius, var(--vc-radius, 0.5rem));
-
-  // Clipped to its own corners: the tile is rounded, and anything it holds — a packshot that fills
-  // rather than contains, a carousel mid-slide — otherwise squares them off again.
-  @apply relative z-0 max-w-full aspect-square overflow-hidden border border-neutral-200 rounded-[--radius] bg-[--vc-product-image-bg];
-
-  &__carousel {
-    @apply h-full w-full;
-  }
-
-  &__carousel-img {
-    $carouselImg: &;
-
-    --vc-image-object-fit: contain;
-    --vc-image-fallback-object-fit: scale-down;
-
-    @apply w-full aspect-square select-none rounded-[--radius];
-
-    &--clickable {
-      @apply cursor-pointer;
-    }
-  }
-
-  &__carousel-btn {
-    @apply absolute top-0 z-[2] hidden h-full cursor-pointer items-center opacity-0 transition-opacity hover:opacity-100 md:flex;
-
-    // Revealed on hover only, so a keyboard user would land on a fully transparent
-    // control. The swiper clips an outset ring (measured: zero clearance on three sides).
-    &:focus-visible {
-      @apply opacity-100;
-
-      @include focus-ring($inset: true);
-    }
-
-    &--prev {
-      @apply left-0 pl-1 pr-5;
-    }
-
-    &--next {
-      @apply right-0 pr-1 pl-5;
-    }
-  }
-
-  &__carousel-arrow {
-    @apply flex h-6 w-6 items-center justify-center rounded-full bg-additional-50;
-
-    .vc-icon {
-      @apply text-neutral-400;
-    }
-  }
-
-  &__carousel-bullets {
-    @apply absolute bottom-0 left-0 z-[1] flex w-full justify-center gap-1 py-2;
-  }
-
-  &__carousel-bullet {
-    @apply inline-block h-2 w-2 rounded-full border box-border border-neutral-400 bg-additional-50;
-
-    &--active {
-      @apply border-neutral-400 bg-neutral-400 outline outline-[1px] outline-additional-50;
-    }
-  }
-
-  &__img {
-    $img: &;
-
-    --vc-image-object-fit: contain;
-    --vc-image-fallback-object-fit: scale-down;
-
-    @apply w-full aspect-square rounded-[--radius];
-  }
-
-  &__slot {
-    @apply absolute inset-0;
-  }
-
-  @at-root .vc-product-card {
-    #{$self} {
-      grid-area: image;
-
-      @apply self-start place-content-stretch;
-    }
-
-    &--view-mode {
-      &--grid {
-        // One name for the three nodes that have to agree. A theme that wants a different tile —
-        // the square the Paprika catalog is drawn on, say — had to restate the ratio on each of
-        // them; restating it on the plate alone left the picture at 220/196 inside a square and
-        // put a band of empty plate under every packshot. The default is the ratio this has
-        // always had.
-        --ratio: var(--vc-product-image-aspect-ratio, 220 / 196);
-
-        #{$self} {
-          @apply mb-4 aspect-[--ratio];
-        }
-
-        #{$carouselImg} {
-          @apply aspect-[--ratio];
-        }
-
-        #{$img} {
-          @apply aspect-[--ratio];
-        }
-      }
-
-      &--list #{$self} {
-        @apply size-[4.5rem];
-
-        @container (min-width: theme("containers.2xl")) {
-          @apply me-3 size-[5.375rem];
-        }
-      }
-
-      &--item #{$self} {
-        @apply size-[4.5rem];
-
-        @container (min-width: theme("containers.2xl")) {
-          @apply me-3 size-16;
-        }
-      }
-    }
-  }
-}
-</style>
+<style lang="scss" src="./vc-product-image.scss"></style>

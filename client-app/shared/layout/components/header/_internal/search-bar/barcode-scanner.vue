@@ -2,7 +2,7 @@
   <VcButton
     class="barcode-scanner"
     color="neutral"
-    variant="ghost"
+    variant="surface"
     size="xs"
     type="button"
     icon="barcode"

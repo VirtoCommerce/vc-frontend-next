@@ -14,7 +14,15 @@ vi.mock("vue-i18n", () => ({
   }),
 }));
 
-vi.mock("@/core/composables", () => ({ useWhiteLabeling: () => ({ themeLogoUrl: ref("") }) }));
+vi.mock("@/core/composables/useModuleSettings", () => ({
+  useModuleSettings: () => ({ getSettingValue: () => undefined }),
+}));
+
+vi.mock("@/shared/ship-to-location", () => ({ ShipToSelector: { template: "<span />" } }));
+
+vi.mock("@/shared/layout/composables/useHeaderLogo", () => ({
+  useHeaderLogo: () => ({ headerLogoUrl: ref("/logo.svg") }),
+}));
 
 vi.mock("@/shared/cart", () => ({ useShortCart: () => ({ cart: ref({ itemsQuantity: mocks.itemsQuantity }) }) }));
 
@@ -27,8 +35,6 @@ const searchBarVisible = ref(false);
 vi.mock("@/shared/layout/composables/useSearchBar", () => ({
   useSearchBar: () => ({ searchBarVisible, toggleSearchBar: mocks.toggleSearchBar }),
 }));
-
-vi.mock("@/shared/layout/composables/useStuckPlate", () => ({ useStuckPlate: () => ({ stuck: ref(false) }) }));
 
 vi.mock("@/shared/layout/composables/useThemeChrome", () => ({
   useThemeChrome: () => ({ logoWidth: ref(), logoStyle: ref(), siteHeader: ref() }),
@@ -101,10 +107,10 @@ describe("MobileHeader cart count", () => {
 });
 
 describe("MobileHeader announcement", () => {
-  it("shows the announcement bar above the header", async () => {
+  it("shows the announcement bar at the top of the header", async () => {
     const wrapper = await mountHeader(0);
 
-    expect(wrapper.find("[data-test-id='announcement-bar'] + header.mobile-header").exists()).toBe(true);
+    expect(wrapper.find("header.mobile-header > [data-test-id='announcement-bar']:first-child").exists()).toBe(true);
   });
 });
 

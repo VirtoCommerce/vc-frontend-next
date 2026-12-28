@@ -1,55 +1,57 @@
 <template>
-  <VcWidgetSkeleton v-if="loading" size="xs">
+  <VcWidgetSkeleton v-if="loading" size="xs" class="category-selector">
     <div v-for="i in 6" :key="i" />
   </VcWidgetSkeleton>
 
-  <VcWidget
-    v-else-if="!!parentCategory || subcategories.length"
-    size="xs"
-    :title="$t('shared.layout.search_dropdown.categories_label')"
-    class="category-selector"
-  >
-    <!-- The design's secondary-nav list: the way up, the section the reader is in as the active row,
-         then what lies inside it. -->
-    <nav class="category-selector__list">
+  <VcWidget v-else-if="!!parentCategory || subcategories.length" size="xs" class="category-selector">
+    <template v-if="!!parentCategory" #header>
       <router-link
-        v-if="parentCategory"
         :to="getCategoryRoute(parentCategory, locationQuery, catalogBasePath)"
-        class="category-selector__item category-selector__item--up"
+        class="category-selector__parent"
       >
-        <VcIcon name="chevron-left" size="xs" class="category-selector__up-icon" />
+        <VcIcon class="category-selector__up-icon" name="chevron-left" size="xs" />
 
-        <span class="category-selector__name">{{ parentCategory.name }}</span>
-      </router-link>
-
-      <span class="category-selector__item category-selector__item--active" aria-current="page">
-        <span class="category-selector__name">
-          <template v-if="objectType === 'Category' && category?.name">{{ category.name }}</template>
-
-          <template v-else-if="objectType === 'Catalog'">{{ seoInfo?.pageTitle }}</template>
+        <span class="category-selector__parent-name">
+          {{ parentCategory.name }}
         </span>
-      </span>
-
-      <router-link
-        v-for="(item, index) in subcategories"
-        :key="index"
-        :to="subcategoriesRoutes[item.id]"
-        class="category-selector__item category-selector__item--child"
-      >
-        <span class="category-selector__name">{{ item.name }}</span>
-
-        <VcBadge
-          v-if="item.facet?.count"
-          class="category-selector__count"
-          variant="soft"
-          size="sm"
-          rounded
-          color="secondary"
-        >
-          {{ $n(item.facet.count, "decimal") }}
-        </VcBadge>
       </router-link>
-    </nav>
+    </template>
+
+    <template v-if="subcategories.length" #default>
+      <!-- Without a parent the caption heads the widget; under one it names the current category. -->
+      <div
+        v-if="caption"
+        class="category-selector__caption"
+        :class="{
+          'category-selector__caption--current': !!parentCategory,
+          'category-selector__caption--root': !parentCategory,
+        }"
+      >
+        {{ caption }}
+      </div>
+
+      <div class="category-selector__children">
+        <router-link
+          v-for="(item, index) in subcategories"
+          :key="index"
+          :to="subcategoriesRoutes[item.id]"
+          class="category-selector__child"
+        >
+          <span class="category-selector__name">{{ item.name }}</span>
+
+          <VcBadge
+            v-if="item.facet?.count"
+            class="category-selector__count"
+            variant="outline"
+            size="xs"
+            rounded
+            color="secondary"
+          >
+            {{ $n(item.facet.count, "decimal") }}
+          </VcBadge>
+        </router-link>
+      </div>
+    </template>
   </VcWidget>
 </template>
 
@@ -80,6 +82,18 @@ const props = defineProps<IProps>();
 
 const route = useRoute();
 const { objectType, seoInfo } = useSlugInfo(route.path.slice(1));
+
+const caption = computed<string | undefined>(() => {
+  if (objectType.value === "Category") {
+    return props.category?.name;
+  }
+
+  if (objectType.value === "Catalog") {
+    return seoInfo.value?.pageTitle;
+  }
+
+  return undefined;
+});
 
 const parentCategory = computed<CategoryType | undefined>(() => props.category?.parent);
 const subcategories = computed<CategoryType[]>(
@@ -126,47 +140,46 @@ function getFacet(category: CategoryType) {
 </script>
 
 <style lang="scss">
-@use "@/ui-kit/styles/focus-ring" as *;
-
 .category-selector {
-  &__list {
-    @apply flex flex-col;
-  }
+  &__parent {
+    @apply -mx-2 flex grow items-center gap-1.5 rounded-sm px-2 py-1 text-sm;
 
-  // The design's size-sm menu row: 8 above and below a 14px name, the plate running 10 past the
-  // text on both sides so the names stand on the heading's vertical while the hover and the
-  // active fill still read as a row.
-  &__item {
-    @apply -mx-2.5 flex min-h-9 items-center gap-1.5 rounded-md px-2.5 py-2 text-sm leading-[1.35] text-neutral-950 transition-colors;
-
-    &:is(a):hover {
-      @apply bg-neutral-100;
-    }
-
-    // The same ring the kit's menu rows draw, inside the row so the card's edge does not clip it.
-    &:focus-visible {
-      @include focus-ring($inset: true);
-    }
-
-    &--up {
-      @apply text-neutral-600;
-    }
-
-    &--active {
-      @apply bg-secondary-100 font-bold;
+    &:hover {
+      @apply bg-neutral-50;
     }
   }
 
   &__up-icon {
-    @apply text-primary;
+    --vc-icon-color: theme("colors.primary.500");
+  }
+
+  &__parent-name {
+    @apply font-bold;
+  }
+
+  // One look at both levels; a design may tell them apart.
+  &__caption {
+    @apply -mt-1 mb-0.5 py-0.5 text-xs font-black uppercase text-neutral-900;
+  }
+
+  &__children {
+    @apply flex flex-col ps-4;
+  }
+
+  &__child {
+    @apply -mx-2 mt-0.5 flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm transition-colors;
+
+    &:hover {
+      @apply bg-neutral-50;
+    }
   }
 
   &__name {
-    @apply line-clamp-2 min-w-0 [word-break:break-word];
+    @apply line-clamp-2 [word-break:break-word];
   }
 
   &__count {
-    @apply ms-auto shrink-0;
+    @apply ms-auto;
   }
 }
 </style>

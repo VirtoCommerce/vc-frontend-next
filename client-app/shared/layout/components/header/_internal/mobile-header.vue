@@ -1,101 +1,127 @@
 <template>
-  <AnnouncementBar />
+  <header
+    ref="headerElement"
+    class="mobile-header"
+    data-test-id="mobile-header"
+    :class="{ 'mobile-header--stuck': isStuck, 'mobile-header--search-visible': searchBarVisible }"
+  >
+    <AnnouncementBar />
 
-  <header :class="['mobile-header', { 'mobile-header--stuck': stuck }]">
-    <div class="mobile-header__shell">
-      <div ref="plate" class="mobile-header__plate" v-bind="getPreviewSectionAttrs(siteHeader?.id)">
-        <!-- region Default slot -->
-        <transition :name="isAnimated ? 'slide-fade-top' : ''" mode="out-in">
-          <div v-if="customSlots.default" class="mobile-header__bar mobile-header__bar--custom">
-            <component :is="customSlots.default" />
+    <div class="mobile-header__top">
+      <ShipToSelector />
+    </div>
+
+    <div class="mobile-header__bottom" v-bind="getPreviewSectionAttrs(siteHeader?.id)">
+      <!-- region Default slot -->
+      <transition :name="isAnimated ? 'slide-fade-top' : ''" mode="out-in">
+        <div v-if="customSlots.default" class="mobile-header__custom">
+          <component :is="customSlots.default" />
+        </div>
+
+        <div v-else class="mobile-header__bar">
+          <!-- region Left slot -->
+          <component :is="customSlots.left" v-if="customSlots.left" />
+
+          <div v-else class="mobile-header__left">
+            <button
+              ref="menuButton"
+              :aria-label="$t('common.labels.main_menu')"
+              type="button"
+              class="mobile-header__menu-button"
+              data-test-id="mobile-menu-button"
+              @click="mobileMenuVisible = true"
+            >
+              <VcIcon class="mobile-header__icon" name="menu" :size="24" />
+            </button>
+
+            <router-link :to="$context.settings.default_return_url ?? '/'" :style="logoStyle">
+              <VcImage
+                :src="headerLogoUrl"
+                :alt="$context.storeName"
+                class="mobile-header__logo"
+                :class="{ 'mobile-header__logo--sized': !!logoWidth }"
+                lazy
+              />
+            </router-link>
           </div>
+          <!-- endregion Left slot -->
 
-          <div v-else class="mobile-header__bar">
-            <!-- region Left slot -->
-            <component :is="customSlots.left" v-if="customSlots.left" />
+          <!-- region Right slot -->
+          <component :is="customSlots.right" v-if="customSlots.right" />
 
-            <div v-else class="mobile-header__side">
-              <button
-                ref="burger"
-                :aria-label="$t('common.labels.main_menu')"
-                type="button"
-                class="mobile-header__button mobile-header__button--burger"
-                @click="mobileMenuVisible = true"
-              >
-                <VcIcon name="menu" :size="26" />
-              </button>
+          <div v-else class="mobile-header__right">
+            <a
+              v-if="support_phone_number"
+              :aria-label="$t('common.labels.support_phone_number')"
+              class="mobile-header__action"
+              :href="`tel:${support_phone_number}`"
+            >
+              <VcIcon class="mobile-header__icon" name="phone" :size="24" />
+            </a>
 
-              <router-link
-                class="mobile-header__brand"
-                :to="$context.settings.default_return_url ?? '/'"
-                :style="logoStyle"
-              >
-                <VcImage
-                  :src="themeLogoUrl"
-                  :alt="$context.storeName"
-                  :class="['mobile-header__logo', { 'mobile-header__logo--sized': logoWidth }]"
-                  lazy
-                />
-              </router-link>
-            </div>
-            <!-- endregion Left slot -->
+            <button
+              :aria-label="$t('common.labels.toggle_search_bar')"
+              type="button"
+              class="mobile-header__action"
+              @click="toggleSearchBar"
+            >
+              <VcIcon class="mobile-header__icon" name="search" :size="24" />
+            </button>
 
-            <!-- region Right slot -->
-            <component :is="customSlots.right" v-if="customSlots.right" />
+            <ExtensionPointList category="mobileHeader" class="mobile-header__action" />
 
-            <div v-else class="mobile-header__side mobile-header__side--end">
-              <button
-                :aria-label="$t('common.labels.toggle_search_bar')"
-                type="button"
-                class="mobile-header__button"
-                @click="toggleSearchBar"
-              >
-                <VcIcon name="search" :size="24" />
-              </button>
+            <router-link
+              :to="{ name: ROUTES.CART.NAME }"
+              :aria-label="getCountLabel($t('common.links.cart'), cart?.itemsQuantity)"
+              class="mobile-header__action"
+            >
+              <span class="mobile-header__cart">
+                <VcIcon class="mobile-header__icon" name="cart" :size="24" />
 
-              <ExtensionPointList category="mobileHeader" class="mobile-header__button" />
-
-              <router-link
-                :to="{ name: ROUTES.CART.NAME }"
-                :aria-label="getCountLabel($t('common.links.cart'), cart?.itemsQuantity)"
-                class="mobile-header__button"
-              >
-                <span class="mobile-header__cart">
-                  <VcIcon name="cart" :size="24" />
-
-                  <HeaderBadge :count="cart?.itemsQuantity" variant="solid" size="sm" overlay />
-                </span>
-              </router-link>
-            </div>
-            <!-- endregion Right slot -->
+                <HeaderBadge :count="cart?.itemsQuantity" size="sm" overlay />
+              </span>
+            </router-link>
           </div>
-        </transition>
-        <!-- endregion Default slot -->
+          <!-- endregion Right slot -->
+        </div>
+      </transition>
+      <!-- endregion Default slot -->
 
-        <!-- region Mobile Search Bar -->
-        <MobileSearchBar :visible="searchBarVisible" />
-        <!-- endregion Mobile Search Bar -->
-      </div>
+      <!-- region Mobile Search Bar -->
+      <MobileSearchBar :visible="searchBarVisible" />
+      <!-- endregion Mobile Search Bar -->
     </div>
   </header>
 
   <!-- Mobile menu -->
-  <transition name="mobile-menu">
-    <MobileMenu v-if="mobileMenuVisible" class="print:hidden" @close="closeMenu" />
+  <transition
+    enter-from-class="mobile-header__menu--offscreen"
+    leave-to-class="mobile-header__menu--offscreen"
+    enter-active-class="mobile-header__menu--moving"
+    leave-active-class="mobile-header__menu--moving"
+  >
+    <MobileMenu
+      v-if="mobileMenuVisible"
+      class="mobile-header__menu"
+      :class="{ 'is-visible': mobileMenuVisible }"
+      @close="closeMobileMenu"
+    />
   </transition>
 </template>
 
 <script setup lang="ts">
-import { syncRefs, useCssVar, useElementSize, useScrollLock } from "@vueuse/core";
-import { computed, nextTick, onActivated, onDeactivated, ref, watch } from "vue";
-import { useWhiteLabeling } from "@/core/composables";
+import { syncRefs, useCssVar, useElementBounding, useScrollLock } from "@vueuse/core";
+import { computed, nextTick, onActivated, onDeactivated, ref, useTemplateRef, watch } from "vue";
+import { useModuleSettings } from "@/core/composables/useModuleSettings";
+import { MODULE_XAPI_KEYS } from "@/core/constants/modules";
 import { ROUTES } from "@/router/routes/constants";
 import { useShortCart } from "@/shared/cart";
 import { useNestedMobileHeader } from "@/shared/layout";
 import { useHeaderCountLabel } from "@/shared/layout/composables/useHeaderCountLabel";
+import { useHeaderLogo } from "@/shared/layout/composables/useHeaderLogo";
 import { useSearchBar } from "@/shared/layout/composables/useSearchBar";
-import { useStuckPlate } from "@/shared/layout/composables/useStuckPlate";
 import { useThemeChrome } from "@/shared/layout/composables/useThemeChrome";
+import { ShipToSelector } from "@/shared/ship-to-location";
 import { getPreviewSectionAttrs } from "@/shared/static-content/sections";
 import AnnouncementBar from "../../announcement-bar/announcement-bar.vue";
 import MobileMenu from "./mobile-menu/mobile-menu.vue";
@@ -103,23 +129,36 @@ import MobileSearchBar from "./mobile-search-bar.vue";
 import HeaderBadge from "@/shared/layout/components/header-badge/header-badge.vue";
 
 const mobileMenuVisible = ref(false);
-const plate = ref<HTMLElement | null>(null);
-const burger = ref<HTMLElement | null>(null);
-const { stuck } = useStuckPlate(plate);
+const headerElement = ref(null);
+const menuButton = useTemplateRef("menuButton");
+
+function closeMobileMenu() {
+  mobileMenuVisible.value = false;
+
+  // The menu held the focus; give it back to the button that opened it.
+  void nextTick(() => menuButton.value?.focus());
+}
+
+const { getSettingValue } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
+const support_phone_number = getSettingValue(MODULE_XAPI_KEYS.SUPPORT_PHONE_NUMBER);
 
 const { customSlots, isAnimated } = useNestedMobileHeader();
 const { searchBarVisible, toggleSearchBar } = useSearchBar();
 const { getCountLabel } = useHeaderCountLabel();
 
-const { height } = useElementSize(plate);
+const { top, height } = useElementBounding(headerElement);
 const { cart } = useShortCart();
-const { themeLogoUrl } = useWhiteLabeling();
+const { headerLogoUrl } = useHeaderLogo();
 // The theme's logo width is the desktop header's; in the phone's bar the logo shrinks to fit, keeping its proportions.
 const { logoWidth, logoStyle, siteHeader } = useThemeChrome();
 
-// The PLATE, not the header: the shell's air scrolls away and only what the plate paints stays
-// on screen. AppHeader owns this var on desktop.
+// Exact app header height, kept live so sticky elements elsewhere (e.g. tables with a sticky
+// header row) can sit flush below this sticky mobile header instead of under it. AppHeader owns
+// this var on desktop (see app-header.vue).
 const appHeaderHeightVar = useCssVar("--vc-app-header-height");
+
+// Pinned to the window's top, read from the geometry as AppHeader does; a design may give the plate its own look then.
+const isStuck = computed(() => height.value > 0 && top.value <= 0.5);
 
 const isShown = ref(true);
 
@@ -130,14 +169,6 @@ watch(
   },
   { immediate: true },
 );
-
-// The menu unmounts with focus inside it, so the trigger takes it back — otherwise the next Tab
-// restarts at the top of the document.
-async function closeMenu() {
-  mobileMenuVisible.value = false;
-  await nextTick();
-  burger.value?.focus();
-}
 
 onActivated(() => {
   isShown.value = true;
@@ -160,132 +191,95 @@ syncRefs(isScrollLocked, scrollLock);
 </script>
 
 <style lang="scss">
+// Two roots: the header and the menu.
 .mobile-header {
-  $stuck: "";
-
-  --glass: var(--header-plate-glass, var(--header-bottom-bg-color));
-
-  @apply sticky z-40 mx-auto;
+  @apply sticky top-0 z-40 mx-auto shadow-md;
 
   inline-size: var(--vc-frame-header-width, 100%);
-
-  // The gutters and the step above the plate are air; an element there would swallow taps meant
-  // for the page under it. The plate takes the events back.
-  @apply pointer-events-none;
-
-  // The shell's top padding, negated, so the plate lands flush at viewport 0 when it pins.
-  top: calc(-1 * var(--page-stack, 1.5rem));
 
   @media print {
     @apply hidden;
   }
 
-  &--stuck {
-    $stuck: &;
+  &__top {
+    @apply relative z-[2] flex h-[2.125rem] items-center border-b bg-[--header-top-bg-color] px-5 py-1 text-xs;
   }
 
-  &__shell {
-    @apply relative mx-auto;
-
-    --gutter: var(--page-gutter, theme("padding.6"));
-
-    max-width: calc(var(--vc-container-max-width, 87.75rem) + 2 * var(--gutter));
-    padding: var(--page-stack, 1.5rem) var(--gutter) 0;
+  &__bottom {
+    @apply relative z-[1];
   }
 
-  &__plate {
-    // No overflow clipping: the search panel hangs below the bar and would be cut off.
-    @apply pointer-events-auto relative;
-
-    // Its own stacking context, or a neighbouring plate's backdrop-filter drags this one's
-    // content into the blur in Safari (WebKit #98538).
-    isolation: isolate;
-    border-radius: var(--plate-radius, 1.75rem);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--glass) 94%, transparent),
-      color-mix(in srgb, var(--glass) 82%, transparent) 58%,
-      color-mix(in srgb, var(--glass) 86%, transparent)
-    );
-    backdrop-filter: saturate(190%) blur(22px);
-    box-shadow:
-      inset 0 1px 0 var(--glass-sheen, color-mix(in srgb, var(--glass) 85%, transparent)),
-      inset 0 -1px 0 var(--glass-under, transparent),
-      var(--glass-shadow, 0 10px 34px color-mix(in srgb, var(--header-bottom-text-color) 10%, transparent));
-    color: var(--header-bottom-text-color);
-    transition: border-radius var(--transition-duration, 0.2s) ease;
-
-    // Where the browser cannot blur, the glass falls back to the solid header colour.
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      background: var(--glass);
-    }
-
-    // Flush against the window edge, hanging over the page: square top, deeper shadow.
-    #{$stuck} & {
-      @apply rounded-t-none;
-
-      box-shadow:
-        inset 0 1px 0 var(--glass-sheen, color-mix(in srgb, var(--glass) 85%, transparent)),
-        inset 0 -1px 0 var(--glass-under, transparent),
-        var(--plate-shadow-lift, 0 18px 44px color-mix(in srgb, var(--header-bottom-text-color) 12%, transparent));
-    }
-
-    // `__content`, not the `.mobile-search-bar` wrapper: the wrapper is always in the tree and
-    // only the panel inside it appears with the search.
-    &:has(.mobile-search-bar__content) {
-      @apply rounded-b-none;
-
-      --mobile-search-bar-radius: var(--plate-radius, 1.75rem);
-    }
+  &__custom {
+    @apply relative z-20 bg-[--header-bottom-bg-color];
   }
 
   &__bar {
-    // Above the search panel and its backdrop, so the row stays lit while the panel is out.
-    @apply relative z-20 flex h-14 w-full items-center justify-between gap-x-2;
+    @apply relative z-20 flex h-14 w-full items-center justify-between gap-x-2 border-b bg-[--header-bottom-bg-color];
 
-    // A page replacing the whole row through the nested-header slot sizes itself.
-    &--custom {
-      @apply block h-auto;
+    @media (width >= theme("screens.sm")) {
+      @apply gap-x-6;
     }
   }
 
-  &__side {
-    @apply flex h-full min-w-0 items-center;
+  &__left {
+    @apply flex h-full items-center;
+  }
 
-    &--end {
-      @apply flex-none pe-3;
+  &__menu-button {
+    @apply h-full pe-3 ps-5;
+
+    @media (width >= theme("screens.sm")) {
+      @apply pe-5;
     }
   }
 
-  &__button {
-    @apply flex items-center px-1 py-2;
-
-    color: var(--mobile-header-icon-color, theme("colors.primary.DEFAULT"));
-
-    @media (width >= theme("screens.xs")) {
-      @apply px-2;
-    }
-
-    &--burger {
-      @apply h-full pe-2 ps-5;
-    }
-  }
-
-  &__brand {
-    @apply min-w-0;
+  &__icon {
+    --vc-icon-color: var(--color-primary-500);
   }
 
   &__logo {
     @apply h-8;
 
+    // A theme's logo width wins over the height above; the logo shrinks to fit the bar, keeping its proportions.
     &--sized {
-      @apply h-auto max-h-10 w-[--header-logo-width] max-w-[40vw] [--vc-image-object-fit:contain];
-      @apply [--vc-image-object-position:left_center] rtl:[--vc-image-object-position:right_center];
+      --vc-image-object-fit: contain;
+      --vc-image-object-position: left center;
+
+      @apply h-auto max-h-10 w-[--header-logo-width] max-w-[40vw];
+
+      &:where([dir="rtl"], [dir="rtl"] *) {
+        --vc-image-object-position: right center;
+      }
+    }
+  }
+
+  &__right {
+    @apply flex h-full flex-row items-center pe-4;
+  }
+
+  &__action {
+    @apply px-1 py-2;
+
+    @media (width >= theme("screens.xs")) {
+      @apply px-2;
     }
   }
 
   &__cart {
     @apply relative block;
+  }
+
+  // The menu hides itself on paper (`mobile-menu.vue`).
+  &__menu {
+    @apply transition-transform;
+
+    &--offscreen {
+      @apply -translate-x-full;
+    }
+
+    &--moving {
+      @apply will-change-transform;
+    }
   }
 }
 </style>

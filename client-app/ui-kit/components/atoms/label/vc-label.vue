@@ -7,6 +7,7 @@
       `vc-label--size--${_size}`,
       {
         'vc-label--error': error,
+        'vc-label--auto-size': !size,
       },
     ]"
   >
@@ -50,38 +51,8 @@ const _size = computed(() => {
     return "sm";
   }
 
-  // A control taller than `sm` does NOT get a label to match: the caption stops growing at 14.
-  // Pass `size` explicitly for the rare label that has to track its control.
-  return "sm";
+  return "md";
 });
 </script>
 
-<style lang="scss">
-.vc-label {
-  --color: var(--vc-label-color, theme("colors.neutral.950"));
-
-  @apply mb-0.5 font-bold text-[--color];
-
-  &--size {
-    &--xs {
-      @apply text-xs;
-    }
-
-    &--sm {
-      @apply text-sm;
-    }
-
-    &--md {
-      @apply text-base;
-    }
-
-    &--lg {
-      @apply text-lg;
-    }
-  }
-
-  &__asterisk {
-    @apply ms-px text-danger;
-  }
-}
-</style>
+<style lang="scss" src="./vc-label.scss"></style>

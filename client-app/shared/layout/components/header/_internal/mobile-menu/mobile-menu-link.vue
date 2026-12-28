@@ -3,29 +3,25 @@
     <component
       :is="isLink ? 'a' : 'button'"
       :href="getHrefValue(href)"
-      :class="['mobile-menu-link', { 'mobile-menu-link--big': big }, $attrs.class]"
       :aria-label="getCountAriaLabel(link.title, count)"
+      class="mobile-menu-link"
+      :class="[`mobile-menu-link--size--${size}`, $attrs.class]"
       @click.prevent="click(navigate)"
     >
       <slot name="icon" v-bind="{ isActive, isExactActive }">
         <VcIcon
           v-if="link.icon"
           :name="link.icon"
-          :size="22"
-          :class="[
-            'mobile-menu-link__icon',
-            { 'mobile-menu-link__icon--active': isLink && isHighlighted(isActive, isExactActive) },
-          ]"
+          class="mobile-menu-link__icon"
+          :class="{ 'mobile-menu-link__icon--active': isLink && isHighlighted(isActive, isExactActive) }"
         />
       </slot>
 
       <span
-        :class="[
-          'mobile-menu-link__text',
-          {
-            'mobile-menu-link__text--active': isLink && !isExternalLink && isHighlighted(isActive, isExactActive),
-          },
-        ]"
+        class="mobile-menu-link__label"
+        :class="{
+          'mobile-menu-link__label--active': isLink && !isExternalLink && isHighlighted(isActive, isExactActive),
+        }"
       >
         <slot v-bind="{ isActive, isExactActive, formattedText: formatTextFunction(link.title) }" />
       </span>
@@ -55,14 +51,15 @@ interface IProps {
   link: ExtendedMenuLinkType;
   count?: number;
   formatTextFunction?: (text: string | undefined) => string;
-  /** A row of the menu's own outline (main list, account sections) rather than a drilled-in child. */
-  big?: boolean;
+  /** `lg`: the large row of the main menu's outline; `md`: the regular row. */
+  size?: "md" | "lg";
 }
 
 const emit = defineEmits<IEmits>();
 const props = withDefaults(defineProps<IProps>(), {
   count: 0,
   formatTextFunction: (text: string | undefined) => text ?? "",
+  size: "md",
 });
 
 const route = useRoute();
@@ -110,38 +107,45 @@ const toValue = computed(() => {
 
 <style lang="scss">
 .mobile-menu-link {
-  // 40 tall with 4 of air above and below the label: the menu is a floating plate now, and the
-  // outline has to fit one screen without the list scrolling before the account block is
-  // reached. The two sizes are the design's own pair — the outline is set in the display face,
-  // a drilled-in child in the body one, so depth reads without indenting anything.
-  @apply flex min-h-10 w-full items-center gap-x-3 py-1 text-left text-[0.9375rem] leading-tight tracking-[0.01em];
+  // A parent's spacing for its rows: the menu's guest rows take more air than the others.
+  --padding-block: var(--mobile-menu-link-padding-block, theme("spacing.1"));
 
-  &--big {
-    @apply font-heading text-[1.0625rem] font-semibold;
-  }
+  @apply flex min-h-9 w-full items-center gap-x-3.5 py-[--padding-block] text-start tracking-[0.01em];
 
-  &__icon {
-    color: var(--mobile-menu-icon-color);
+  &--size {
+    // The line height after the size, which sets its own.
+    &--md {
+      @apply text-lg leading-tight;
+    }
 
-    &--active {
-      color: var(--mobile-menu-icon-active-color);
+    &--lg {
+      @apply text-2xl font-bold leading-tight;
     }
   }
 
-  &__text {
-    @apply line-clamp-3 break-words;
-
-    color: var(--mobile-menu-link-color);
+  &__icon {
+    // The size as a token, not the icon's prop, so a design can set its own.
+    --vc-icon-size: 2rem;
+    --vc-icon-color: var(--mobile-menu-icon-color);
 
     &--active {
-      color: var(--mobile-menu-link-active-color);
+      --vc-icon-color: var(--mobile-menu-icon-active-color);
+    }
+  }
+
+  // On the label too: a parent's `text-*` utility on the root would set the root's line height.
+  &__label {
+    @apply line-clamp-3 break-words leading-tight text-[--mobile-menu-link-color];
+
+    &--active {
+      @apply text-[--mobile-menu-link-active-color];
     }
   }
 
   &__chevron {
-    @apply ms-auto;
+    --vc-icon-color: var(--mobile-menu-navigation-color);
 
-    color: var(--mobile-menu-navigation-color);
+    @apply ms-auto;
   }
 }
 </style>

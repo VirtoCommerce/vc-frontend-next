@@ -2,14 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useThemeSnapshot } from "@/core/theme-snapshot/useThemeSnapshot";
 import { useWhiteLabeling } from "./useWhiteLabeling";
 import type { WhiteLabelingSettingsType } from "@/core/api/graphql/types";
+import type { IThemeDraft } from "@/core/theme-snapshot";
 
-const mocks = await vi.hoisted(async () => {
-  const { ref } = await import("vue");
-
-  return { isDark: ref(false), preset: ref<Record<string, string>>() };
-});
-
-vi.mock("./useDarkMode", () => ({ useDarkMode: () => ({ isDark: mocks.isDark }) }));
 vi.mock("@/core/api/graphql/whiteLabeling/queries", () => ({ getGetWhiteLabelingSettings: vi.fn() }));
 
 vi.mock("./useThemeContext", async () => {
@@ -23,10 +17,7 @@ vi.mock("./useThemeContext", async () => {
           settings: [{ name: "WhiteLabeling.WhiteLabelingEnabled", value: true }],
         },
       ]),
-      themeContext: computed(() => ({
-        settings: { logo_image: "logo.svg", logo_inverted_image: "logo-white.svg" },
-        preset: mocks.preset.value,
-      })),
+      themeContext: computed(() => ({ settings: { logo_image: "logo.svg", logo_inverted_image: "logo-white.svg" } })),
     }),
   };
 });
@@ -35,74 +26,117 @@ function setWhiteLabeling(settings?: WhiteLabelingSettingsType): void {
   useWhiteLabeling().setWhiteLabelingSettings(settings);
 }
 
+const THEME_LOGOS: IThemeDraft = { brand: { logoUrl: "acme.svg", secondaryLogoUrl: "acme-white.svg" } };
+
 describe("useWhiteLabeling", () => {
   beforeEach(() => {
-    mocks.isDark.value = false;
-    mocks.preset.value = undefined;
     setWhiteLabeling();
     useThemeSnapshot().setDraft(undefined);
   });
 
-  describe("footerLogoUrl", () => {
-    it("takes the light logo on a light footer in light mode", () => {
-      mocks.preset.value = { color_footer_top_bg: "#fffdf9", color_secondary_900: "#291c11" };
+  // White labeling as the backend returns it, each field already the organization's or the store's, and the pair the
+  // surfaces show: the logo on light backgrounds, then on dark ones.
+  describe("logo pair", () => {
+    it.each<[string, WhiteLabelingSettingsType | undefined, IThemeDraft | undefined, [string, string]]>([
+      ["row 1, nothing uploaded: the storefront's two logos", undefined, undefined, ["logo.svg", "logo-white.svg"]],
+      ["row 2, the store's logo: it on both", { logoUrl: "store.svg" }, undefined, ["store.svg", "store.svg"]],
+      [
+        "row 3, the store's two logos: the store's pair",
+        { logoUrl: "store.svg", secondaryLogoUrl: "store-white.svg" },
+        undefined,
+        ["store.svg", "store-white.svg"],
+      ],
+      [
+        "row 4, the organization's logo: it on both",
+        { logoUrl: "org.svg", isOrganizationLogoUploaded: true },
+        undefined,
+        ["org.svg", "org.svg"],
+      ],
+      [
+        "row 5, the organization's logo with the store's two: the organization's on both",
+        {
+          logoUrl: "org.svg",
+          secondaryLogoUrl: "store-white.svg",
+          isOrganizationLogoUploaded: true,
+          isOrganizationSecondaryLogoUploaded: false,
+        },
+        undefined,
+        ["org.svg", "org.svg"],
+      ],
+      [
+        "row 6, the organization's two logos: the organization's pair, with a theme too",
+        {
+          logoUrl: "org.svg",
+          secondaryLogoUrl: "org-white.svg",
+          isOrganizationLogoUploaded: true,
+          isOrganizationSecondaryLogoUploaded: true,
+        },
+        THEME_LOGOS,
+        ["org.svg", "org-white.svg"],
+      ],
+      [
+        "row 7, the store's logo with the organization's logo for dark backgrounds: the store's on both",
+        {
+          logoUrl: "store.svg",
+          secondaryLogoUrl: "org-white.svg",
+          isOrganizationLogoUploaded: false,
+          isOrganizationSecondaryLogoUploaded: true,
+        },
+        undefined,
+        ["store.svg", "store.svg"],
+      ],
+      [
+        "row 8, a logo for dark backgrounds alone: the next source's pair",
+        { secondaryLogoUrl: "store-white.svg" },
+        undefined,
+        ["logo.svg", "logo-white.svg"],
+      ],
+      ["row 9, the theme's logo: it on both", undefined, { brand: { logoUrl: "acme.svg" } }, ["acme.svg", "acme.svg"]],
+      ["row 10, the theme's two logos: the theme's pair", undefined, THEME_LOGOS, ["acme.svg", "acme-white.svg"]],
+      [
+        "row 11, the store's logo with the theme's two: the store's on both",
+        { logoUrl: "store.svg" },
+        THEME_LOGOS,
+        ["store.svg", "store.svg"],
+      ],
+      [
+        "an empty logo counts as none: the next source's pair",
+        { logoUrl: "", secondaryLogoUrl: "store-white.svg" },
+        undefined,
+        ["logo.svg", "logo-white.svg"],
+      ],
+      [
+        "an empty logo with the theme's two counts as none: the theme's pair",
+        { logoUrl: "", secondaryLogoUrl: "store-white.svg" },
+        THEME_LOGOS,
+        ["acme.svg", "acme-white.svg"],
+      ],
+      [
+        "an empty logo for dark backgrounds counts as none: the light logo on both",
+        { logoUrl: "store.svg", secondaryLogoUrl: "" },
+        undefined,
+        ["store.svg", "store.svg"],
+      ],
+      [
+        "an empty theme's logo for dark backgrounds counts as none: the theme's light logo on both",
+        undefined,
+        { brand: { logoUrl: "acme.svg", secondaryLogoUrl: "" } },
+        ["acme.svg", "acme.svg"],
+      ],
+    ])("%s", (_, whiteLabeling, theme, pair) => {
+      setWhiteLabeling(whiteLabeling);
+      useThemeSnapshot().setDraft(theme);
+      const { logoUrl, darkLogoUrl } = useWhiteLabeling();
 
-      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo.svg");
+      expect([logoUrl.value, darkLogoUrl.value ?? logoUrl.value]).toEqual(pair);
     });
+  });
 
-    it("takes the inverted logo on a dark footer in light mode, as a palette may paint it", () => {
-      mocks.preset.value = { color_footer_top_bg: "#202e29", color_secondary_900: "#202e29" };
-      const { footerLogoUrl, themeLogoUrl } = useWhiteLabeling();
+  describe("secondaryLogoUrl", () => {
+    it("takes the storefront's logo for dark backgrounds over an empty white-labeling one", () => {
+      setWhiteLabeling({ secondaryLogoUrl: "" });
 
-      expect(footerLogoUrl.value).toBe("logo-white.svg");
-      expect(themeLogoUrl.value).toBe("logo.svg");
-    });
-
-    it("judges by secondary-900 when the palette has no footer colour, as the footer does", () => {
-      mocks.preset.value = { color_secondary_900: "#291c11" };
-
-      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo-white.svg");
-    });
-
-    it("takes the inverted logo in dark mode", () => {
-      mocks.isDark.value = true;
-      mocks.preset.value = { color_footer_top_bg: "#fffdf9" };
-
-      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo-white.svg");
-    });
-
-    it("keeps the light logo in light mode while the palette is unknown", () => {
-      expect(useWhiteLabeling().footerLogoUrl.value).toBe("logo.svg");
-    });
-
-    describe("on a footer the palette makes dark in light mode", () => {
-      beforeEach(() => {
-        mocks.preset.value = { color_footer_top_bg: "#202e29", color_secondary_900: "#202e29" };
-      });
-
-      it("takes the store's logo for dark backgrounds with the store's white-labeling logo", () => {
-        setWhiteLabeling({ logoUrl: "store.svg", secondaryLogoUrl: "store-white.svg" });
-
-        expect(useWhiteLabeling().footerLogoUrl.value).toBe("store-white.svg");
-      });
-
-      it("keeps an organization's logo rather than the store's logo for dark backgrounds", () => {
-        setWhiteLabeling({ logoUrl: "org.svg", secondaryLogoUrl: "store-white.svg", isOrganizationLogoUploaded: true });
-
-        expect(useWhiteLabeling().footerLogoUrl.value).toBe("org.svg");
-      });
-
-      it("keeps a theme's logo that has no logo for dark backgrounds rather than the storefront's", () => {
-        useThemeSnapshot().setDraft({ brand: { logoUrl: "acme.svg" } });
-
-        expect(useWhiteLabeling().footerLogoUrl.value).toBe("acme.svg");
-      });
-
-      it("takes the light logo when white-labeling's logo for dark backgrounds is empty", () => {
-        setWhiteLabeling({ logoUrl: "store.svg", secondaryLogoUrl: "" });
-
-        expect(useWhiteLabeling().footerLogoUrl.value).toBe("store.svg");
-      });
+      expect(useWhiteLabeling().secondaryLogoUrl.value).toBe("logo-white.svg");
     });
   });
 

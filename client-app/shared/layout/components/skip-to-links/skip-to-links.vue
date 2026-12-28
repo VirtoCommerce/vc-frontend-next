@@ -1,5 +1,5 @@
 <template>
-  <span ref="backToTop" class="skip-to-links__anchor" tabindex="-1" />
+  <span ref="backToTop" class="skip-to-links__target" tabindex="-1" />
 
   <ul class="skip-to-links">
     <li class="skip-to-links__item">
@@ -43,19 +43,18 @@ onMounted(() => {
 .skip-to-links {
   @apply fixed left-0 z-50 flex h-10 w-full justify-start opacity-0 bg-primary-50 items-center divide-x-2 text-base text-neutral-800 -top-10 pointer-events-none;
 
+  &__target {
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
   &__item {
     @apply whitespace-nowrap grow text-center;
   }
 
   &:has(.skip-link:focus) {
     @apply opacity-100 top-0 pointer-events-auto;
-  }
-
-  // Only a place to park focus on mount and on every route change; nothing can tab to it, so
-  // the app's ring would mark a thing no one can act on. In a flex column it stretches to the
-  // page width, and the ring drew two lines across the top of the page.
-  &__anchor:focus {
-    outline: none;
   }
 }
 </style>

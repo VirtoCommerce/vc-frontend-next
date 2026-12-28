@@ -1,48 +1,35 @@
 <template>
-  <VcLoaderOverlay v-if="showPageLoader" no-bg />
+  <template v-if="!cart?.items?.length && !recentlyBrowsedProducts?.length && !hasAvailableSavedForLaterItems">
+    <VcLoaderOverlay v-if="loading" no-bg />
 
-  <VcContainer v-else :class="['cart', { 'cart--empty': !cart?.items?.length }]">
+    <VcContainer v-else :has-bg-image="false">
+      <VcBreadcrumbs v-if="!hideBreadcrumbs" :items="breadcrumbs" class="max-lg:hidden" />
+
+      <VcTypography tag="h1">
+        {{ title ?? $t("pages.cart.title") }}
+      </VcTypography>
+
+      <EmptyCart size="xl" />
+    </VcContainer>
+  </template>
+
+  <VcContainer v-else class="purchase-page relative max-lg:pb-12">
     <VcLoaderOverlay :visible="isCartLocked" fixed-spinner />
 
-    <VcBreadcrumbs v-if="!hideBreadcrumbs" :items="breadcrumbs" class="cart__breadcrumbs" />
+    <VcBreadcrumbs v-if="!hideBreadcrumbs" :items="breadcrumbs" class="max-lg:hidden" />
 
-    <VcTypography tag="h1" class="cart__title">
+    <VcTypography tag="h1" class="mb-5">
       {{ title ?? $t("pages.cart.title") }}
     </VcTypography>
 
     <template v-if="!cart?.items?.length">
-      <VcWidget class="cart__empty" :border="false" size="md">
-        <VcTypography tag="h4">
-          {{ $t("pages.cart.empty_cart_description") }}
-        </VcTypography>
-
-        <div class="cart__empty-hint">{{ $t("pages.cart.empty_cart_search_text") }}</div>
-
-        <div class="cart__empty-actions">
-          <VcButton
-            v-if="!!continue_shopping_link"
-            :external-link="continue_shopping_link"
-            size="lg"
-            prepend-icon="shopping-bag"
-          >
-            {{ $t("common.buttons.continue_shopping") }}
-          </VcButton>
-
-          <VcButton v-else to="/" size="lg" prepend-icon="shopping-bag">
-            {{ $t("common.buttons.continue_shopping") }}
-          </VcButton>
-
-          <VcButton :to="{ name: 'BulkOrder' }" size="lg" variant="outline" prepend-icon="bulk">
-            {{ $t("common.buttons.add_with_bulk_order") }}
-          </VcButton>
-        </div>
-      </VcWidget>
+      <EmptyCart size="lg" />
 
       <CartForLater
         v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
         :saved-for-later-list="savedForLaterList"
         :loading="moveFromSavedForLaterOverflowed"
-        class="cart__section"
+        class="mt-5"
         @select-item="selectSavedForLaterItem"
         @add-to-cart="(lineItemId) => handleMoveToCart([lineItemId])"
       />
@@ -50,7 +37,7 @@
       <RecentlyBrowsedProducts
         v-if="recentlyBrowsedProducts.length && !shouldHide('recently-browsed-products')"
         :products="recentlyBrowsedProducts"
-        class="cart__section"
+        class="mt-5"
       />
     </template>
 
@@ -82,24 +69,24 @@
         <GiftsSection
           v-if="$cfg.checkout_gifts_enabled && availableExtendedGifts.length"
           :gifts="availableExtendedGifts"
-          class="cart__section"
+          class="mt-5"
           @toggle:gift="toggleGift"
         />
 
         <!-- Sections for single page checkout -->
         <template v-if="isSinglePageCheckout">
-          <ShippingDetailsSection v-if="isShippingSectionVisible" class="cart__section" />
+          <ShippingDetailsSection v-if="isShippingSectionVisible" class="mt-5" />
 
           <BillingDetailsSection v-if="isPaymentSectionVisible" :cart="cart" />
 
-          <OrderCommentSection v-if="isCommentSectionVisible" v-model:comment="comment" class="cart__section" />
+          <OrderCommentSection v-if="isCommentSectionVisible" v-model:comment="comment" class="mt-5" />
         </template>
 
         <CartForLater
           v-if="hasAvailableSavedForLaterItems && !shouldHide('cart-for-later')"
           :saved-for-later-list="savedForLaterList"
           :loading="moveFromSavedForLaterOverflowed"
-          class="cart__section"
+          class="mt-5"
           @select-item="selectSavedForLaterItem"
           @add-to-cart="(lineItemId) => handleMoveToCart([lineItemId])"
         />
@@ -107,25 +94,25 @@
         <RecentlyBrowsedProducts
           v-if="recentlyBrowsedProducts.length && !shouldHide('recently-browsed-products')"
           :products="recentlyBrowsedProducts"
-          class="cart__section"
+          class="mt-5"
         />
 
         <template #sidebar>
           <OrderSummary :cart="cart" :selected-items="selectedLineItems" :no-shipping="allItemsAreDigital" footnote>
             <template #footer>
-              <LoyaltyValidationAlert class="cart__alert" />
+              <LoyaltyValidationAlert class="mt-4" />
 
               <ProceedTo
                 v-if="!isSinglePageCheckout"
                 :to="{ name: 'Checkout', params: { cartId: $route.params.cartId } }"
                 :disabled="hasOnlyUnselectedLineItems"
                 test-id="checkout-button"
-                class="cart__action"
+                class="mt-4"
               >
                 {{ $t("common.buttons.go_to_checkout") }}
               </ProceedTo>
 
-              <PlaceOrder data-test-id="place-order-button" v-else class="cart__action" />
+              <PlaceOrder data-test-id="place-order-button" v-else class="mt-4" />
 
               <template v-if="isSinglePageCheckout">
                 <transition name="slide-fade-top" mode="out-in" appear>
@@ -134,7 +121,7 @@
                     color="warning"
                     size="sm"
                     variant="solid-light"
-                    class="cart__alert"
+                    class="mt-4"
                     icon
                   >
                     {{ $t("common.messages.fill_all_required") }}
@@ -148,7 +135,7 @@
                   color="warning"
                   size="sm"
                   variant="solid-light"
-                  class="cart__alert"
+                  class="mt-4"
                   icon
                 >
                   {{ $t("common.messages.something_went_wrong") }}
@@ -157,13 +144,13 @@
             </template>
           </OrderSummary>
 
-          <CouponsSection class="cart__section" />
+          <CouponsSection class="mt-5" />
 
           <component
             :is="item.element"
             v-for="item in sidebarWidgets.filter((item) => !shouldHide(item.id))"
             :key="item.id"
-            class="cart__section"
+            class="mt-5"
             @lock-cart="isCartLocked = true"
             @unlock-cart="isCartLocked = false"
           />
@@ -171,14 +158,21 @@
       </VcLayout>
 
       <transition name="slide-fade-bottom">
-        <div v-if="!loading && cart?.items?.length" class="cart__mobile-bar">
-          <div class="cart__mobile-total">
+        <div
+          v-if="!loading && cart?.items?.length"
+          class="fixed bottom-0 left-0 z-10 w-full bg-additional-50 px-6 pb-5 pt-3 shadow-[0px_2px_10px_0px_rgba(0,0,0,0.1),0px_0px_25px_-5px_rgba(0,0,0,0.2)] md:hidden print:hidden"
+        >
+          <div class="text-end text-base font-bold text-neutral-950">
             <span class="me-1">{{ $t("common.labels.total") }}:</span>
 
             <VcPriceDisplay v-if="cart.total" :value="cart.total" />
           </div>
 
-          <div v-for="cartTotal in otherCartTotals" :key="cartTotal.total.currency.code" class="cart__mobile-total">
+          <div
+            v-for="cartTotal in otherCartTotals"
+            :key="cartTotal.total.currency.code"
+            class="text-end text-base font-bold text-neutral-950"
+          >
             <span class="me-1">
               {{ $t("common.labels.total_in_currency", { currency: cartTotal.total.currency.code }) }}:
             </span>
@@ -190,12 +184,12 @@
             v-if="!isSinglePageCheckout"
             :to="{ name: 'Checkout', params: { cartId: $route.params.cartId } }"
             :disabled="hasOnlyUnselectedLineItems"
-            class="cart__mobile-action"
+            class="mt-2"
           >
             {{ $t("common.buttons.go_to_checkout") }}
           </ProceedTo>
 
-          <PlaceOrder data-test-id="sticked-place-order-button" v-else class="cart__mobile-action" />
+          <PlaceOrder data-test-id="sticked-place-order-button" v-else class="mt-2" />
         </div>
       </transition>
     </template>
@@ -208,7 +202,7 @@ import { useI18n } from "vue-i18n";
 import { recentlyBrowsed } from "@/core/api/graphql";
 import { useAnalytics, useBreadcrumbs, usePageHead } from "@/core/composables";
 import { useModuleSettings } from "@/core/composables/useModuleSettings";
-import { MODULE_ID_XRECOMMEND, MODULE_XAPI_KEYS, XRECOMMEND_ENABLED_KEY } from "@/core/constants/modules";
+import { MODULE_ID_XRECOMMEND, XRECOMMEND_ENABLED_KEY } from "@/core/constants/modules";
 import { getProductListIndex } from "@/core/utilities";
 import { ROUTES } from "@/router/routes/constants";
 import { useUser } from "@/shared/account";
@@ -229,6 +223,7 @@ import {
 import type { CartTotalType, LineItemType, Product } from "@/core/api/graphql/types";
 import CartForLater from "@/shared/cart/components/cart-for-later.vue";
 import CouponsSection from "@/shared/cart/components/coupons-section.vue";
+import EmptyCart from "@/shared/cart/components/empty-cart.vue";
 import GiftsSection from "@/shared/cart/components/gifts-section.vue";
 import LoyaltyValidationAlert from "@/shared/cart/components/loyalty-validation-alert.vue";
 import ProductsSection from "@/shared/cart/components/products-section.vue";
@@ -243,7 +238,6 @@ interface IProps {
 
 const props = defineProps<IProps>();
 
-const { getModuleSettings } = useModuleSettings(MODULE_XAPI_KEYS.MODULE_ID);
 const { analytics } = useAnalytics();
 const { t } = useI18n();
 const { isAuthenticated } = useUser();
@@ -299,9 +293,6 @@ const { selectItem: selectSavedForLaterItem } = useSavedForLaterAnalytics(
   () => !!shouldHide("cart-for-later"),
 );
 
-const { continue_shopping_link } = getModuleSettings({
-  [MODULE_XAPI_KEYS.CONTINUE_SHOPPING_LINK]: "continue_shopping_link",
-});
 const { isEnabled: isEnabledXRecommend } = useModuleSettings(MODULE_ID_XRECOMMEND);
 
 const { sidebarWidgets } = useCartExtensionPoints();
@@ -320,18 +311,6 @@ const recentlyBrowsedProducts = ref<Product[]>([]);
 let reportedLines: { id: string }[] = [];
 
 const loading = computed(() => loadingCart.value || loadingCheckout.value || saveForLaterLoading.value);
-
-// Only while there is nothing to show at all. `loading` also covers the save-for-later
-// mutations, placing the order and the header's ship-to refetch — all of which happen with a
-// rendered cart in front of the customer, and swapping the page for a spinner there unmounts
-// the whole container, single-page checkout fields included, and loses what they had typed.
-const showPageLoader = computed(
-  () =>
-    loading.value &&
-    !cart.value?.items?.length &&
-    !recentlyBrowsedProducts.value.length &&
-    !hasAvailableSavedForLaterItems.value,
-);
 
 const otherCartTotals = computed(
   () =>
@@ -479,93 +458,3 @@ void (async () => {
   }
 })();
 </script>
-
-<style lang="scss">
-.cart {
-  --vc-container-pt: theme("padding.5");
-  --vc-container-pb: theme("padding.14");
-
-  @apply relative;
-
-  &--empty {
-    --vc-container-pt: theme("padding.10");
-    --vc-container-pb: theme("padding.24");
-
-    .cart__title {
-      @apply mb-6;
-    }
-  }
-
-  &__breadcrumbs {
-    @apply mb-3;
-
-    @media (width < theme("screens.lg")) {
-      @apply hidden;
-    }
-  }
-
-  &__title {
-    @apply mb-5;
-  }
-
-  &__empty {
-    // The design gives this one plate a 40 inset on every side rather than the widget's own
-    // 16/24/20 — it is the whole page rather than a section of one, and what it holds is
-    // centred with nothing beside it (CartScreen.jsx, the empty branch).
-    --vc-widget-padding-top: theme("padding.10");
-    --vc-widget-padding-bottom: theme("padding.10");
-
-    // Sideways it waits for the room, the way the widget's own inset does: the design draws
-    // this plate at one desktop width and states the 40 inline, where no breakpoint can reach
-    // it, but 40 a side on a 360 phone leaves 248 for a `lg` button that measures 252 in
-    // English and more in German. Below `sm` the kit's own 16 stands.
-    @media (width >= theme("screens.sm")) {
-      --vc-widget-padding-x: theme("padding.10");
-    }
-
-    @apply text-center;
-  }
-
-  &__empty-hint {
-    @apply mt-1 text-sm font-normal text-neutral-600;
-  }
-
-  &__empty-actions {
-    // One gap, not two: the design spaces the pair the same however they wrap.
-    @apply mt-6 flex flex-wrap justify-center gap-6;
-  }
-
-  &__section {
-    @apply mt-5;
-  }
-
-  &__alert,
-  &__action {
-    @apply mt-3;
-  }
-
-  &__mobile-bar {
-    @apply fixed bottom-0 start-0 z-10 w-full bg-additional-50 px-6 pb-5 pt-3;
-
-    box-shadow:
-      0 2px 10px 0 rgb(0 0 0 / 10%),
-      0 0 25px -5px rgb(0 0 0 / 20%);
-
-    @media (width >= theme("screens.md")) {
-      @apply hidden;
-    }
-
-    @media print {
-      @apply hidden;
-    }
-  }
-
-  &__mobile-total {
-    @apply text-end text-base font-bold text-neutral-950;
-  }
-
-  &__mobile-action {
-    margin-top: theme("spacing.2");
-  }
-}
-</style>

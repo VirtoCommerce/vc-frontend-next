@@ -33,7 +33,7 @@
         <VcWidget v-if="canEditOrganization" size="lg" class="lg:w-7/12">
           <div class="flex flex-col gap-4 xs:flex-row">
             <div class="grow">
-              <VcLabel size="xs" class="[--vc-label-color:var(--vc-input-label-color,var(--color-neutral-700))]">
+              <VcLabel>
                 {{ $t("pages.company.info.labels.company_logo") }}
               </VcLabel>
 
@@ -121,8 +121,10 @@
 
         <VcEmptyView
           v-if="!addresses.length && !loadingAddresses"
-          :text="$t('pages.company.info.no_addresses_message')"
-          icon="outline-address"
+          icon="addresses"
+          size="md"
+          :text="$t('pages.company.info.empty_states.no_addresses.title')"
+          :description="$t('pages.company.info.empty_states.no_addresses.description')"
         >
           <template v-if="canEditOrganization" #button>
             <VcButton prepend-icon="plus" @click="openAddOrUpdateCompanyAddressModal()">

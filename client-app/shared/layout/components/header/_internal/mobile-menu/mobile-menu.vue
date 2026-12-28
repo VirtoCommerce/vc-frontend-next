@@ -1,91 +1,95 @@
 <template>
-  <div class="mobile-menu">
-    <!-- A dimmer, not a control: it sits before the panel in the DOM, so as a focusable button it
-         would be the first stop of every Tab into an open menu. The panel's own ✕ and Escape are
-         the keyboard routes out. -->
-    <div class="mobile-menu__overlay" aria-hidden="true" @click="$emit('close')" />
+  <nav
+    ref="root"
+    class="mobile-menu"
+    tabindex="-1"
+    data-test-id="mobile-menu"
+    :aria-label="$t('common.labels.main_menu')"
+  >
+    <div class="mobile-menu__head">
+      <div class="mobile-menu__brand" data-test-id="mobile-menu-brand">
+        <span v-if="organization" class="mobile-menu__organization">
+          {{ organization?.name }}
+        </span>
 
-    <!-- A named navigation landmark, and deliberately not `role="dialog"`. The drawer covers the
-         page and dims it, but nothing traps Tab: announcing a dialog would send a reader into
-         content they cannot see and give them no boundary to come back from. The role belongs here
-         the day the panel traps focus — until then `nav` is what this actually is, and keeping the
-         landmark is worth more than the label. Escape and ✕ are the routes out either way. -->
-    <nav ref="panel" class="mobile-menu__panel" tabindex="-1" :aria-label="$t('common.labels.main_menu')">
-      <div class="mobile-menu__head">
-        <div class="mobile-menu__brand">
-          <span v-if="organization" class="mobile-menu__org">
-            {{ organization?.name }}
-          </span>
-
-          <VcImage v-else :src="secondaryLogoUrl" :alt="$context.storeName" class="mobile-menu__logo" lazy />
-        </div>
-
-        <!-- Dark mode toggle -->
-        <DarkModeToggle
-          :tooltip="false"
-          :icon-size="22"
-          test-id="mobile-dark-mode-toggle"
-          class="mobile-menu__control"
-        />
-
-        <!-- Language block -->
-        <LanguageSelector v-if="supportedLanguages.length > 1" />
-
-        <button
-          type="button"
-          class="mobile-menu__control"
-          :aria-label="$t('common.buttons.close')"
-          @click="$emit('close')"
-        >
-          <VcIcon name="delete-thin" :size="22" />
-        </button>
+        <VcImage v-else :src="secondaryLogoUrl" :alt="$context.storeName" class="mobile-menu__logo" lazy />
       </div>
 
-      <section v-if="openedItem" class="mobile-menu__body">
-        <div class="mobile-menu__drill">
-          <button type="button" class="mobile-menu__back" :aria-label="$t('common.buttons.back')" @click="goBack">
-            <VcIcon name="arrow-left" :size="22" />
-          </button>
+      <!-- Dark mode toggle -->
+      <DarkModeToggle
+        :tooltip="false"
+        :icon-size="22"
+        test-id="mobile-dark-mode-toggle"
+        class="mobile-menu__dark-mode"
+      />
 
-          <h2 v-if="openedItem?.title" class="mobile-menu__title">
-            {{ openedItem?.title }}
-          </h2>
+      <!-- Language block -->
+      <LanguageSelector v-if="supportedLanguages.length > 1" />
 
-          <MultiOrganisationMenu v-if="openedItem.id === 'contact-organizations'" />
+      <button
+        type="button"
+        class="mobile-menu__close"
+        data-test-id="mobile-menu-close"
+        :aria-label="$t('common.buttons.close')"
+        @click="$emit('close')"
+      >
+        <VcIcon name="delete-thin" :size="22" />
+      </button>
+    </div>
 
-          <SettingsMenu v-else-if="openedItem.id === 'settings'" />
+    <section v-if="openedItem" class="mobile-menu__submenu">
+      <div class="mobile-menu__content">
+        <button
+          type="button"
+          class="mobile-menu__back"
+          data-test-id="mobile-menu-back"
+          :aria-label="$t('common.buttons.back')"
+          @click="goBack"
+        >
+          <VcIcon name="arrow-circle-left" size="lg" />
+        </button>
 
-          <DefaultMenu v-else :items="sortedFilteredChildren" @close="$emit('close')" @select-item="selectMenuItem" />
+        <h2 v-if="openedItem?.title" class="mobile-menu__title">
+          {{ openedItem?.title }}
+        </h2>
 
-          <!-- view all catalog link -->
-          <template v-if="openedItem?.isCatalogItem && openedItem?.route">
-            <div class="mobile-menu__divider"></div>
+        <MultiOrganisationMenu v-if="openedItem.id === 'contact-organizations'" />
 
-            <a
-              v-if="isExternalLink(openedItem.route)"
-              class="mobile-menu__view-all"
-              :href="openedItem.route as string"
-              target="_blank"
-              rel="noopener noreferrer"
-              @click="$emit('close')"
-            >
-              {{ $t("shared.layout.header.mobile.view_all_catalog") }}
-            </a>
+        <SettingsMenu v-else-if="openedItem.id === 'settings'" />
 
-            <router-link v-else class="mobile-menu__view-all" :to="openedItem.route" @click="$emit('close')">
-              {{ $t("shared.layout.header.mobile.view_all_catalog") }}
-            </router-link>
-          </template>
-        </div>
-      </section>
+        <DefaultMenu v-else :items="sortedFilteredChildren" @close="$emit('close')" @select-item="selectMenuItem" />
 
-      <MainMenu v-else :menu-item="homeMenuItem" @close="$emit('close')" @select-item="selectMenuItem" />
-    </nav>
-  </div>
+        <!-- view all catalog link -->
+        <template v-if="openedItem?.isCatalogItem && openedItem?.route">
+          <div class="mobile-menu__divider"></div>
+
+          <a
+            v-if="isExternalLink(openedItem.route)"
+            class="mobile-menu__view-all"
+            :href="openedItem.route as string"
+            target="_blank"
+            rel="noopener noreferrer"
+            @click="$emit('close')"
+          >
+            {{ $t("shared.layout.header.mobile.view_all_catalog") }}
+          </a>
+
+          <router-link v-else class="mobile-menu__view-all" :to="openedItem.route" @click="$emit('close')">
+            {{ $t("shared.layout.header.mobile.view_all_catalog") }}
+          </router-link>
+        </template>
+      </div>
+    </section>
+
+    <MainMenu v-else :menu-item="homeMenuItem" @close="$emit('close')" @select-item="selectMenuItem" />
+
+    <!-- A tap here closes the menu; the keyboard uses Escape or the close button. -->
+    <div ref="overlay" class="mobile-menu__overlay" data-test-id="mobile-menu-overlay" aria-hidden="true" />
+  </nav>
 </template>
 
 <script setup lang="ts">
-import { onKeyStroke } from "@vueuse/core";
+import { useEventListener } from "@vueuse/core";
 import { computed, onMounted, shallowRef, triggerRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useNavigations, useWhiteLabeling } from "@/core/composables";
@@ -107,12 +111,26 @@ interface IEmits {
 
 const emit = defineEmits<IEmits>();
 
+const root = useTemplateRef("root");
+const overlay = useTemplateRef("overlay");
+
+// On the elements, not in the template: a handler there trips vuejs-accessibility/no-static-element-interactions.
+useEventListener(overlay, "click", () => {
+  emit("close");
+});
+
+useEventListener(root, "keydown", (event: KeyboardEvent) => {
+  if (event.key === "Escape") {
+    emit("close");
+  }
+});
+
 const { t } = useI18n();
 
 const { supportedLanguages } = useLanguages();
 const { isAuthenticated, organization, isCorporateMember, isMultiOrganization } = useUser();
 const { mobilePreSelectedMenuItem } = useNavigations();
-// The menu plate is dark in both themes, so it always takes the dark-mode logo.
+// The menu's panel is dark in both colour modes, so it always takes the logo for dark backgrounds.
 const { secondaryLogoUrl } = useWhiteLabeling();
 const homeMenuItem = computed<ExtendedMenuLinkType>(() =>
   isAuthenticated.value
@@ -170,197 +188,109 @@ function selectMenuItem(item: ExtendedMenuLinkType) {
   triggerRef(openedMenuItemsStack);
 }
 
-const panel = useTemplateRef<HTMLElement>("panel");
-
-// The menu is a plate over a dimmed page, so it answers Escape. Not `.stop` — that breaks the next
-// dialog up the stack — and not unconditional either: the locale popover inside the menu closes on
-// KEYUP, so a keydown that unmounted the menu first would take the open dropdown with it. Asked of
-// the panel rather than of the event, because the popover teleports its list: with focus inside it
-// the event has no expanded ancestor, while the trigger still marks itself open.
-onKeyStroke("Escape", () => {
-  if (panel.value?.querySelector('[aria-expanded="true"]')) {
-    return;
-  }
-
-  emit("close");
-});
-
 onMounted(() => {
+  // Escape needs a key target inside the menu: the burger that opened it is outside.
+  root.value?.focus({ preventScroll: true });
+
   goMainMenu();
 
   if (mobilePreSelectedMenuItem.value) {
     selectMenuItem(mobilePreSelectedMenuItem.value);
   }
-
-  panel.value?.focus();
 });
 </script>
 
 <style lang="scss">
 .mobile-menu {
-  // The plate's own inset, not the page gutter: at the phone's 12px the menu would read as a
-  // full-screen panel with rounded corners.
-  --mobile-menu-inset: 1.25rem;
-
-  // Kit tokens the plate is expected to set: the radios' ink and the count badge's pair.
+  --sidebar-max-width: 430px;
   --vc-radio-button-base-color: var(--mobile-menu-control-color);
-  --vc-badge-soft-neutral-bg: rgb(from var(--mobile-menu-text-color) r g b / 0.12);
-  --vc-badge-soft-neutral-text: var(--mobile-menu-text-color);
 
-  @apply fixed inset-0 z-50;
+  @apply fixed z-50 flex size-full flex-col bg-[--mobile-menu-bg-color] text-[--mobile-menu-text-color];
 
-  &__overlay {
-    @apply absolute inset-0 cursor-pointer;
+  // Black in every preset and mode: additional-950 turns light in dark.
+  box-shadow: 5px 0 15px 0 rgb(0 0 0 / 0.5);
 
-    // Off the MENU's own surface, not off neutral-950: that step is the dark end in light presets
-    // and the LIGHT end in dark ones, so the design's literal would brighten the page it is meant
-    // to dim. The menu plate is dark in every preset, which is exactly what a scrim wants.
-    background: rgb(from var(--mobile-menu-bg-color) r g b / 0.32);
-    backdrop-filter: blur(6px);
+  @media (width >= theme("screens.md")) {
+    @apply max-w-[--sidebar-max-width];
   }
 
-  &__panel {
-    @apply absolute flex flex-col overflow-hidden;
+  @media print {
+    @apply hidden;
+  }
 
-    // Safe-area insets are ADDED to the plate's own, not substituted for it.
-    inset-block: calc(var(--mobile-menu-inset) + env(safe-area-inset-top, 0px))
-      calc(var(--mobile-menu-inset) + env(safe-area-inset-bottom, 0px));
-    inset-inline: calc(var(--mobile-menu-inset) + env(safe-area-inset-left, 0px))
-      calc(var(--mobile-menu-inset) + env(safe-area-inset-right, 0px));
-    border-radius: var(--plate-radius, 1.75rem);
-    background: rgb(from var(--mobile-menu-bg-color) r g b / 0.94);
-    backdrop-filter: blur(28px) saturate(135%);
-    border: 1px solid rgb(from var(--mobile-menu-text-color) r g b / 0.09);
-    box-shadow:
-      inset 0 1px 0 rgb(from var(--mobile-menu-text-color) r g b / 0.12),
-      var(--plate-shadow-lift, 0 18px 44px rgb(0 0 0 / 0.3));
-    color: var(--mobile-menu-text-color);
-
-    // Where the browser cannot blur, a 94% plate over a page is mud — it goes solid.
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      background: var(--mobile-menu-bg-color);
-    }
-
-    // The panel takes focus on open so the keyboard starts inside the dialog, and it is
-    // `tabindex="-1"` — nothing can tab TO it, so the app's focus ring would mark a thing no one
-    // can act on. `outline: none`, not `outline-none`: the utility paints a TRANSPARENT 2px
-    // outline, which forced-colors mode repaints as a visible system ring.
-    &:focus {
-      outline: none;
-    }
-
-    @media (min-width: theme("screens.md")) {
-      inset-inline-end: auto;
-      inline-size: 26.875rem;
-      max-inline-size: calc(100% - 2 * var(--mobile-menu-inset));
-    }
+  // A container focused by script: the ring would frame the whole panel.
+  &:focus-visible {
+    outline: none;
   }
 
   &__head {
-    @apply flex h-16 shrink-0 items-center gap-1 pe-3 ps-6;
+    @apply flex h-16 shrink-0 items-center gap-x-3 px-6;
   }
 
   &__brand {
-    @apply min-w-0 grow pe-1;
+    @apply grow pe-6;
   }
 
-  &__org {
-    @apply line-clamp-2 text-xl italic leading-[22px] [word-break:break-word];
+  &__organization {
+    @apply line-clamp-2 text-xl italic leading-[22px] text-[--mobile-menu-text-color];
+
+    overflow-wrap: anywhere;
   }
 
   &__logo {
     @apply max-h-9;
   }
 
-  &__control {
-    @apply appearance-none p-2;
-
-    color: var(--mobile-menu-navigation-color);
+  &__dark-mode {
+    @apply appearance-none p-2 text-[--mobile-menu-navigation-color];
   }
 
-  &__body {
+  &__close {
+    --vc-icon-color: var(--mobile-menu-navigation-color);
+
+    @apply -me-4 appearance-none p-4;
+  }
+
+  &__submenu {
     @apply grow overflow-y-auto;
   }
 
-  &__drill {
-    @apply flex flex-col px-6 pb-6 pt-4;
+  &__content {
+    @apply flex flex-col px-10 py-6;
   }
 
   &__back {
-    @apply flex size-10 shrink-0 appearance-none items-center justify-center self-start rounded-full;
-
-    background: var(--mobile-menu-control-color);
-    color: theme("colors.additional.50");
+    @apply appearance-none self-start text-[--mobile-menu-navigation-color];
   }
 
   &__title {
-    @apply mb-0 mt-5 text-xs font-bold uppercase tracking-[0.14em];
-
-    // The design's muted ink: the menu's own text at 55%.
-    color: rgb(from var(--mobile-menu-text-color) r g b / 0.55);
+    @apply mt-5 text-2xl uppercase tracking-[0.01em] text-[--mobile-menu-text-color];
   }
 
   &__divider {
-    @apply my-5 h-px;
-
-    background: linear-gradient(to right, theme("colors.accent.500"), transparent);
+    @apply my-5 h-px bg-gradient-to-r from-accent to-transparent;
   }
 
   &__view-all {
-    @apply text-[0.9375rem] font-semibold tracking-[0.01em];
-
-    color: var(--mobile-menu-link-active-color);
-  }
-}
-
-// The fade is declared on the ROOT, not only on the plate inside it: Vue reads the transitioned
-// element's own computed duration to decide how long to keep the enter/leave classes, and a root
-// with no transition resolves in one frame — measured, the classes came and went within 16ms and
-// nothing animated. With the root timed, they hold for the full 223ms and the plate's lift rides
-// along.
-.mobile-menu-enter-active,
-.mobile-menu-leave-active {
-  // On the ROOT, because Vue reads the transitioned element's own duration to decide how long to
-  // keep the enter/leave classes — with no transition here they came and went inside one frame
-  // (measured: 16ms) and nothing animated.
-  transition: opacity 0.22s ease;
-
-  .mobile-menu__overlay {
-    transition: opacity 0.22s ease;
+    @apply text-lg tracking-[0.01em] text-[--mobile-menu-link-active-color];
   }
 
-  .mobile-menu__panel {
-    transition:
-      opacity 0.22s ease,
-      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
+  &__overlay {
+    @apply fixed inset-y-0 end-0 start-[--sidebar-max-width] hidden bg-additional-950/5 backdrop-blur-lg animate-[mobile-menu-fade-in_0.4s_forwards];
 
-// The fade stays on the two painted children: an ancestor at opacity < 1 is a backdrop root, and
-// a `backdrop-filter` inside one samples the group instead of the page — both blurs would be gone
-// for the whole animation and snap in at the end. The root keeps only the timing.
-.mobile-menu-enter-from,
-.mobile-menu-leave-to {
-  .mobile-menu__overlay {
-    @apply opacity-0;
-  }
-
-  .mobile-menu__panel {
-    @apply opacity-0;
-
-    transform: translateY(-8px) scale(0.985);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mobile-menu-enter-active,
-  .mobile-menu-leave-active {
-    transition: none;
-
-    .mobile-menu__overlay,
-    .mobile-menu__panel {
-      transition: none;
+    @media (width >= theme("screens.md")) {
+      @apply block;
     }
+  }
+}
+
+@keyframes mobile-menu-fade-in {
+  from {
+    @apply opacity-0;
+  }
+
+  to {
+    @apply opacity-100;
   }
 }
 </style>
