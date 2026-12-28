@@ -3704,15 +3704,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-a11y@npm:9.1.21":
-  version: 9.1.21
-  resolution: "@storybook/addon-a11y@npm:9.1.21"
+"@storybook/addon-a11y@npm:11.0.3":
+  version: 11.0.3
+  resolution: "@storybook/addon-a11y@npm:11.0.3"
   dependencies:
-    "@storybook/global": "npm:^5.0.0"
     axe-core: "npm:^4.2.0"
   peerDependencies:
-    storybook: ^9.1.21
-  checksum: 10c0/e5d308135fb93f82548eee078ae18f3ef74000af8e384ae94c034fc86581b6bf244b8393a01c8ac82538e62d30fd66b756445a5f8b421c91692fbf848d55e924
+    storybook: ^11.0.3
+  checksum: 10c0/e25d3652b2e820c799d63726dd07e568199b65b3a707ee7b548ebfe73da672d54e42ceef3ff38102554063ee4146f34203387b7f3ecebf004a887e26021d01a0
   languageName: node
   linkType: hard
 
@@ -14042,7 +14041,7 @@ __metadata:
     "@module-federation/vite": "npm:1.25.1"
     "@rollup/plugin-graphql": "npm:^3.0.0"
     "@rushstack/eslint-patch": "npm:^1.16.1"
-    "@storybook/addon-a11y": "npm:9.1.21"
+    "@storybook/addon-a11y": "npm:11.0.3"
     "@storybook/addon-docs": "npm:9.1.21"
     "@storybook/addon-links": "npm:9.1.21"
     "@storybook/vue3-vite": "npm:9.1.21"
