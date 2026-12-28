@@ -28,6 +28,13 @@
   .vc-tab-switch-group .vc-tab-switch__label {
     text-align: center;
   }
+
+  // The product photo takes its full width from 1440px, not from upstream's 1500px `2xl`.
+  .product-info__side {
+    @media (width >= 1440px) {
+      width: 30rem;
+    }
+  }
 }
 
 // A collapse chevron takes the header's ink, not the accent.
